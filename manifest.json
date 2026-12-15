@@ -1,23 +1,25 @@
 {
-  "name": "말로 쓰는 챙길 목록",
-  "short_name": "챙길목록",
-  "description": "말로 편하게 기록하고 관리하는 1~4번 챙길 목록 앱",
+ "name": "QuoteNote - 문구·영감 아카이브",
+  "short_name": "QuoteNote",
+  "description": "좋은 문구 메모, 지인 전송, 글쓰기 인용을 위한 실시간 동기화 문구 앱",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#1b64da",
-  "orientation": "portrait",
+  "orientation": "any",
+  "background_color": "#F7F8FA",
+  "theme_color": "#1E3A8A",
   "icons": [
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
