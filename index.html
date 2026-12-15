@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1b64da" />
+  <title>챙길 목록</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      color: #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    header {
+      background-color: #1b64da;
+      color: #ffffff;
+      padding: 14px 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .clear-btn {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .clear-btn:active {
+      background-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* 1, 2, 3, 4 탭 영역 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background-color: #1b64da;
+      padding: 0 12px 10px;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .tab-btn {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 8px 0;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    /* 비어 있는 현재 선택 탭 */
+    .tab-btn.active {
+      background-color: #ffffff;
+      color: #1b64da;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 기록이 있는 탭 (녹색 표시) */
+    .tab-btn.has-items {
+      background-color: #12b886;
+      color: #ffffff;
+      border-color: #96f2d7;
+    }
+
+    /* 기록이 있는 탭이면서 현재 선택된 탭 */
+    .tab-btn.has-items.active {
+      background-color: #099268;
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* 수동 입력창 */
+    .manual-input-box {
+      display: flex;
+      padding: 8px 12px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e1e4e8;
+      gap: 6px;
+    }
+
+    .manual-input-box input {
+      flex: 1;
+      font-size: 17px;
+      padding: 8px 12px;
+      border: 2px solid #d0d7de;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .manual-input-box input:focus {
+      border-color: #1b64da;
+    }
+
+    .manual-input-box button {
+      background-color: #333d4b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 목록 영역 (간격 축소) */
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #6b7684;
+      font-size: 17px;
+      margin-top: 50px;
+      line-height: 1.6;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    li {
+      background-color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    li:active {
+      transform: scale(0.99);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid #1b64da;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 완료된 항목 스타일 */
+    li.done {
+      background-color: #e9ecef;
+      color: #8b95a1;
+      box-shadow: none;
+    }
+
+    li.done .checkbox {
+      background-color: #8b95a1;
+      border-color: #8b95a1;
+    }
+
+    li.done .checkbox::after {
+      content: '✓';
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    li.done .item-text {
+      text-decoration: line-through;
+    }
+
+    .delete-single {
+      background: none;
+      border: none;
+      color: #adb5bd;
+      font-size: 18px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    /* 하단 음성 인식 버튼 영역 */
+    .voice-area {
+      background-color: #ffffff;
+      padding: 10px 14px 16px;
+      border-top: 1px solid #e1e4e8;
+      text-align: center;
+    }
+
+    .status-text {
+      font-size: 14px;
+      color: #4e5968;
+      margin-bottom: 8px;
+      min-height: 18px;
+    }
+
+    .mic-btn {
+      width: 100%;
+      background-color: #1b64da;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(27, 100, 218, 0.25);
+      cursor: pointer;
+    }
+
+    .mic-btn.listening {
+      background-color: #e03131;
+      box-shadow: 0 4px 10px rgba(224, 49, 49, 0.3);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛒 챙길 목록 <span id="currentTabLabel" style="font-size: 16px; opacity: 0.9;">(1번)</span></h1>
+    <button class="clear-btn" onclick="clearCompleted()">완료 항목 삭제</button>
+  </header>
+
+  <!-- 1, 2, 3, 4 목록 선택 탭 -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab(1)" id="tab-1">1</button>
+    <button class="tab-btn" onclick="switchTab(2)" id="tab-2">2</button>
+    <button class="tab-btn" onclick="switchTab(3)" id="tab-3">3</button>
+    <button class="tab-btn" onclick="switchTab(4)" id="tab-4">4</button>
+  </div>
+
+  <div class="manual-input-box">
+    <input type="text" id="manualInput" placeholder="1번 목록에 직접 입력" onkeypress="handleKeyPress(event)" />
+    <button onclick="addManualItem()">추가</button>
+  </div>
+
+  <div class="list-container">
+    <ul id="todoList"></ul>
+    <div id="emptyMsg" class="empty-msg">
+      <b id="emptyTabNum">1번</b> 목록이 비어 있습니다.<br />
+      아래 <b>[말로 추가하기]</b> 버튼을 누르고<br />
+      필요한 물건을 말씀해 보세요!
+    </div>
+  </div>
+
+  <div class="voice-area">
+    <div id="statusText" class="status-text">버튼을 누르고 말씀하세요 (종료할 때 다시 누름)</div>
+    <button id="micBtn" class="mic-btn" onclick="toggleVoice()">
+      <span>🎤</span> <span id="micBtnText">말로 추가하기</span>
+    </button>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+          console.log('ServiceWorker 등록 실패:', err);
+        });
+      });
+    }
+
+    let currentTab = 1;
+    let allLists = JSON.parse(localStorage.getItem('voice_checklist_tabs')) || {
+      1: [],
+      2: [],
+      3: [],
+      4: []
+    };
+
+    let recognition = null;
+    let isListening = false;
+    let userStopped = false;
+
+    const todoListEl = document.getElementById('todoList');
+    const emptyMsgEl = document.getElementById('emptyMsg');
+    const statusTextEl = document.getElementById('statusText');
+    const micBtnEl = document.getElementById('micBtn');
+    const micBtnTextEl = document.getElementById('micBtnText');
+    const manualInputEl = document.getElementById('manualInput');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtnEl.classList.add('listening');
+        micBtnTextEl.textContent = '듣고 있습니다... (누르면 종료)';
+        statusTextEl.textContent = `${currentTab}번 목록에 기록 중입니다. 다 말하면 버튼을 누르세요.`;
+      };
+
+      recognition.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            const transcript = event.results[i][0].transcript;
+            statusTextEl.textContent = `추가됨: "${transcript.trim()}" (계속 말씀하세요)`;
+            parseAndAddItems(transcript);
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          userStopped = true;
+          statusTextEl.textContent = '마이크 권한이 차단되었습니다. 브라우저 설정에서 허용해 주세요.';
+        }
+      };
+
+      recognition.onend = () => {
+        if (!userStopped) {
+          try {
+            recognition.start();
+          } catch (e) {
+            isListening = false;
+          }
+        } else {
+          isListening = false;
+          micBtnEl.classList.remove('listening');
+          micBtnTextEl.textContent = '말로 추가하기';
+          statusTextEl.textContent = '녹음이 종료되었습니다.';
+        }
+      };
+    } else {
+      statusTextEl.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. 크롬을 사용해 주세요.';
+      micBtnEl.disabled = true;
+    }
+
+    function toggleVoice() {
+      if (!recognition) return;
+      if (isListening) {
+        userStopped = true;
+        recognition.stop();
+      } else {
+        userStopped = false;
+        recognition.start();
+      }
+    }
+
+    function updateTabStates() {
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`tab-${i}`);
+        const hasItems = Array.isArray(allLists[i]) && allLists[i].length > 0;
+
+        btn.classList.toggle('active', i === currentTab);
+        btn.classList.toggle('has-items', hasItems);
+      }
+    }
+
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      document.getElementById('currentTabLabel').textContent = `(${tabNum}번)`;
+      document.getElementById('emptyTabNum').textContent = `${tabNum}번`;
+      manualInputEl.placeholder = `${tabNum}번 목록에 직접 입력`;
+      if (isListening) {
+        statusTextEl.textContent = `${tabNum}번 목록에 기록 중입니다. 다 말하면 버튼을 누르세요.`;
+      }
+      render();
+    }
+
+    function parseAndAddItems(text) {
+      const cleaned = text
+        .replace(/사야\s*돼|사야\s*해|챙겨야\s*해|필요해|사자/g, '')
+        .replace(/\s+(그리고|이랑|랑|하고|및)\s+/g, ',');
+
+      const parts = cleaned
+        .split(/[,.\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+
+      parts.forEach(part => {
+        allLists[currentTab].unshift({
+          id: Date.now() + Math.random(),
+          text: part,
+          done: false
+        });
+      });
+
+      saveAndRender();
+    }
+
+    function addManualItem() {
+      const val = manualInputEl.value.trim();
+      if (!val) return;
+      allLists[currentTab].unshift({
+        id: Date.now(),
+        text: val,
+        done: false
+      });
+      manualInputEl.value = '';
+      saveAndRender();
+    }
+
+    function handleKeyPress(e) {
+      if (e.key === 'Enter') addManualItem();
+    }
+
+    function toggleItem(id) {
+      allLists[currentTab] = allLists[currentTab].map(item => {
+        if (item.id === id) {
+          return { ...item, done: !item.done };
+        }
+        return item;
+      });
+      saveAndRender();
+    }
+
+    function deleteSingle(e, id) {
+      e.stopPropagation();
+      allLists[currentTab] = allLists[currentTab].filter(item => item.id !== id);
+      saveAndRender();
+    }
+
+    function clearCompleted() {
+      allLists[currentTab] = allLists[currentTab].filter(item => !item.done);
+      saveAndRender();
+    }
+
+    function saveAndRender() {
+      const activeItems = allLists[currentTab].filter(item => !item.done);
+      const doneItems = allLists[currentTab].filter(item => item.done);
+      allLists[currentTab] = [...activeItems, ...doneItems];
+
+      localStorage.setItem('voice_checklist_tabs', JSON.stringify(allLists));
+      render();
+    }
+
+    function render() {
+      updateTabStates();
+
+      const currentItems = allLists[currentTab] || [];
+      todoListEl.innerHTML = '';
+      if (currentItems.length === 0) {
+        emptyMsgEl.style.display = 'block';
+        return;
+      }
+      emptyMsgEl.style.display = 'none';
+
+      currentItems.forEach(item => {
+        const li = document.createElement('li');
+        if (item.done) li.classList.add('done');
+        li.onclick = () => toggleItem(item.id);
+
+        li.innerHTML = `
+          <div class="item-left">
+            <div class="checkbox"></div>
+            <span class="item-text">${escapeHtml(item.text)}</span>
+          </div>
+          <button class="delete-single" onclick="deleteSingle(event, ${item.id})" title="삭제">✕</button>
+        `;
+        todoListEl.appendChild(li);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
