@@ -104,11 +104,11 @@
       align-items: center;
     }
 
-    /* 카테고리 드롭다운 선택 줄 */
+    /* 카테고리 드롭다운 선택 + 순서/삭제 관리 줄 */
     .cat-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     select, input[type="text"] {
       width: 100%;
@@ -134,6 +134,39 @@
       white-space: nowrap;
     }
 
+    .cat-manage-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      color: var(--sub);
+    }
+    .cat-manage-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .btn-mini {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini.del {
+      color: var(--danger);
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
     .textarea-wrap { position: relative; margin-bottom: 10px; }
     textarea {
       width: 100%;
@@ -147,6 +180,7 @@
       font-family: inherit;
     }
 
+    /* 마이크 공통 스타일 (상단 입력창 & 하단 검색창 동일하게 작동 시 빨간색) */
     .btn-mic {
       position: absolute;
       right: 8px;
@@ -159,11 +193,38 @@
       color: var(--primary);
       font-size: 1.15rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
     }
-    .btn-mic.recording { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .search-mic {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .btn-mic.recording,
+    .search-mic.recording {
+      background: var(--danger) !important;
+      color: #fff !important;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 1; } }
 
-    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .source-row { margin-bottom: 12px; }
 
     .btn-save {
       width: 100%;
@@ -177,43 +238,14 @@
       cursor: pointer;
     }
 
-    .backup-bar {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed #E5E7EB;
-      display: flex;
-      gap: 8px;
-    }
-    .btn-sub {
-      flex: 1;
-      padding: 8px;
-      background: #F9FAFB;
-      border: 1px solid #E5E7EB;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: var(--sub);
-      cursor: pointer;
-      text-align: center;
-    }
-
     /* 검색 및 필터 영역 */
     .search-box {
       position: relative;
       margin-bottom: 6px;
     }
     .search-box input {
-      padding: 12px 44px 12px 14px;
+      padding: 12px 48px 12px 14px;
       font-size: 1.02rem;
-    }
-    .search-mic {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      font-size: 1.2rem;
-      cursor: pointer;
     }
     .search-guide {
       font-size: 0.82rem;
@@ -246,22 +278,27 @@
       color: #92400E;
     }
 
-    .tag-chips {
+    /* 카테고리 나열 칩 영역 */
+    .cat-chips {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
     .chip {
-      padding: 5px 11px;
+      padding: 6px 12px;
       background: #E5E7EB;
       color: #374151;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
       border: none;
     }
-    .chip.active { background: var(--accent); color: #fff; }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+    }
 
     .result-info {
       font-size: 0.86rem;
@@ -420,32 +457,33 @@
         <button type="button" class="btn-add-cat" onclick="promptNewCategory()">+ 카테고리</button>
       </div>
 
-      <div class="textarea-wrap">
-        <textarea id="quoteInput" placeholder="마음에 와닿은 글귀나 보낼 문구를 적거나 마이크를 눌러 말씀하세요..."></textarea>
-        <button type="button" class="btn-mic" id="micInputBtn" title="음성 입력" onclick="startSpeech('quoteInput', 'micInputBtn')">🎤</button>
+      <!-- 선택된 카테고리 순서 변경 및 삭제 -->
+      <div class="cat-manage-bar">
+        <span>선택 카테고리 관리:</span>
+        <div class="cat-manage-btns">
+          <button type="button" class="btn-mini" title="위로 이동" onclick="moveCategory(-1)">▲ 위로</button>
+          <button type="button" class="btn-mini" title="아래로 이동" onclick="moveCategory(1)">▼ 아래로</button>
+          <button type="button" class="btn-mini del" title="카테고리 삭제" onclick="deleteSelectedCategory()">✕ 삭제</button>
+        </div>
       </div>
 
-      <div class="input-row">
-        <input type="text" id="tagInput" placeholder="태그 (쉼표 구분: 안부, 비)" />
-        <input type="text" id="sourceInput" placeholder="출처 (책 제목, 직접 메모)" />
+      <div class="textarea-wrap">
+        <textarea id="quoteInput" placeholder="마음에 와닿은 글귀나 보낼 문구를 적거나 마이크를 눌러 말씀하세요..."></textarea>
+        <button type="button" class="btn-mic" id="micInputBtn" title="음성 입력 (10초)" onclick="startSpeech('quoteInput', 'micInputBtn')">🎤</button>
+      </div>
+
+      <div class="source-row">
+        <input type="text" id="sourceInput" placeholder="출처 (예: 책 제목, 작가, 직접 메모)" />
       </div>
 
       <button type="button" class="btn-save" onclick="addQuote()">저장하기</button>
-
-      <div class="backup-bar">
-        <button type="button" class="btn-sub" onclick="exportJSON()">⬇️ JSON 백업</button>
-        <label class="btn-sub" style="cursor:pointer;">
-          ⬆️ JSON 불러오기
-          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-        </label>
-      </div>
     </section>
 
-    <!-- 우측: AND/OR 검색 + 카테고리 탑다운 필터 + 문구 목록 -->
+    <!-- 우측: AND/OR 검색 + 카테고리 탑다운 필터 + 카테고리 나열 + 문구 목록 -->
     <section>
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="검색어 입력 (예: 저녁 감사 / 비 OR 눈)" oninput="renderList()" />
-        <button type="button" class="search-mic" id="micSearchBtn" title="음성 검색" onclick="startSpeech('searchInput', 'micSearchBtn', true)">🎤</button>
+        <button type="button" class="search-mic" id="micSearchBtn" title="음성 검색 (10초)" onclick="startSpeech('searchInput', 'micSearchBtn', true)">🎤</button>
       </div>
       <div class="search-guide">
         💡 <b>띄어쓰기</b> = AND(모두 포함) &nbsp;|&nbsp; <b>OR</b> 또는 <b>|</b> = OR(하나라도 포함)
@@ -456,10 +494,11 @@
         <button type="button" id="favFilterBtn" class="fav-toggle" onclick="toggleFavFilter()">★ 즐겨찾기만</button>
       </div>
 
-      <div class="tag-chips" id="tagChips"></div>
+      <!-- 카테고리 버튼 나열 영역 -->
+      <div class="cat-chips" id="catChips"></div>
 
       <div class="result-info">
-        <span id="resultCount">총 0개 문구</span>
+        <span id="resultCount">검색 결과 0건</span>
         <span id="activeRuleText"></span>
       </div>
 
@@ -476,7 +515,7 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, deleteDoc, updateDoc, doc,
-      query, orderBy, onSnapshot, enableIndexedDbPersistence
+      query, orderBy, onSnapshot, enableIndexedDbPersistence, setDoc, getDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================================
@@ -494,7 +533,6 @@
     const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
     let auth = null, db = null, currentUser = null, unsubscribeSnapshot = null;
 
-    // 기존 장보기 앱과 충돌하지 않도록 전용 스토리지 키 사용
     const STORAGE_QUOTES_KEY = "quotenote_data_v2";
     const STORAGE_CATS_KEY = "quotenote_cats_v2";
 
@@ -504,7 +542,6 @@
         id: "sample_1",
         category: "안부·인사",
         text: "오늘 하루도 참 애쓰셨습니다. 편안하고 따뜻한 저녁 시간 보내세요.",
-        tags: ["안부", "저녁인사"],
         source: "기본 샘플",
         favorite: true,
         createdAt: Date.now()
@@ -513,7 +550,6 @@
         id: "sample_2",
         category: "글쓰기·인용",
         text: "바람이 불지 않을 때 바람개비를 돌리는 방법은, 내가 앞으로 달려나가는 것이다.",
-        tags: ["격려", "글쓰기"],
         source: "작자 미상",
         favorite: true,
         createdAt: Date.now() - 1000
@@ -523,7 +559,6 @@
     window.categories = JSON.parse(localStorage.getItem(STORAGE_CATS_KEY)) || DEFAULT_CATEGORIES;
     window.quotes = JSON.parse(localStorage.getItem(STORAGE_QUOTES_KEY)) || DEFAULT_QUOTES;
     window.onlyFav = false;
-    window.selectedTag = "";
 
     if (isFirebaseConfigured) {
       const app = initializeApp(firebaseConfig);
@@ -531,7 +566,7 @@
       db = getFirestore(app);
       enableIndexedDbPersistence(db).catch(() => {});
 
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         const statusEl = document.getElementById("syncStatus");
         const authBtn = document.getElementById("authBtn");
@@ -539,6 +574,7 @@
         if (user) {
           statusEl.textContent = "🟢 실시간 동기화";
           authBtn.textContent = "로그아웃";
+          await loadCloudCategories(user.uid);
           subscribeUserQuotes(user.uid);
         } else {
           statusEl.textContent = "로그인 필요";
@@ -550,18 +586,38 @@
       });
     }
 
+    async function loadCloudCategories(uid) {
+      try {
+        const metaRef = doc(db, "users", uid, "settings", "categories");
+        const snap = await getDoc(metaRef);
+        if (snap.exists() && Array.isArray(snap.data().list)) {
+          window.categories = snap.data().list;
+          localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(window.categories));
+        }
+      } catch (e) {
+        console.warn("카테고리 동기화 읽기 건너뜀:", e);
+      }
+    }
+
+    window.saveCategories = async () => {
+      localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(window.categories));
+      if (isFirebaseConfigured && currentUser) {
+        try {
+          await setDoc(doc(db, "users", currentUser.uid, "settings", "categories"), {
+            list: window.categories,
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          console.warn("카테고리 클라우드 저장 실패:", e);
+        }
+      }
+    };
+
     function subscribeUserQuotes(uid) {
       if (unsubscribeSnapshot) unsubscribeSnapshot();
       const q = query(collection(db, "users", uid, "quotes"), orderBy("createdAt", "desc"));
       unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
         window.quotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        // DB에 있는 사용자 카테고리도 자동 병합
-        window.quotes.forEach(item => {
-          if (item.category && !window.categories.includes(item.category)) {
-            window.categories.push(item.category);
-          }
-        });
-        localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(window.categories));
         localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
         window.renderAll();
       });
@@ -587,14 +643,11 @@
       if (!text) { showToast("문구 내용을 입력해 주세요"); return; }
 
       const category = document.getElementById("categorySelect").value || "일반";
-      const rawTags = document.getElementById("tagInput").value.trim();
-      const tags = rawTags ? rawTags.split(",").map(t => t.replace(/^#/, "").trim()).filter(Boolean) : [];
       const source = document.getElementById("sourceInput").value.trim();
 
       const newItem = {
         category,
         text,
-        tags,
         source,
         favorite: false,
         createdAt: Date.now()
@@ -609,7 +662,6 @@
       }
 
       document.getElementById("quoteInput").value = "";
-      document.getElementById("tagInput").value = "";
       document.getElementById("sourceInput").value = "";
       showToast("문구가 저장되었습니다");
     };
@@ -640,14 +692,6 @@
       showToast("삭제되었습니다");
     };
 
-    window.saveCategories = () => {
-      localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(window.categories));
-    };
-
-    window.saveLocalQuotes = () => {
-      localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
-    };
-
     window.renderAll();
   </script>
 
@@ -662,8 +706,50 @@
         window.categories.push(trimmed);
         window.saveCategories();
       }
-      renderCategoryDropdowns(trimmed);
+      renderAll(trimmed);
       showToast(`'${trimmed}' 카테고리가 추가되었습니다`);
+    }
+
+    function moveCategory(direction) {
+      const sel = document.getElementById("categorySelect");
+      const currentCat = sel.value;
+      const idx = window.categories.indexOf(currentCat);
+      if (idx === -1) return;
+
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= window.categories.length) {
+        showToast(direction < 0 ? "이미 맨 위 카테고리입니다" : "이미 맨 아래 카테고리입니다");
+        return;
+      }
+
+      const temp = window.categories[idx];
+      window.categories[idx] = window.categories[targetIdx];
+      window.categories[targetIdx] = temp;
+
+      window.saveCategories();
+      renderAll(currentCat);
+      showToast("카테고리 순서가 변경되었습니다");
+    }
+
+    function deleteSelectedCategory() {
+      if (window.categories.length <= 1) {
+        alert("최소 1개 이상의 카테고리는 남겨두어야 합니다.");
+        return;
+      }
+      const sel = document.getElementById("categorySelect");
+      const currentCat = sel.value;
+      if (!confirm(`'${currentCat}' 카테고리를 목록에서 삭제할까요?\n(이미 저장된 문구 본문은 삭제되지 않습니다.)`)) return;
+
+      window.categories = window.categories.filter(c => c !== currentCat);
+      window.saveCategories();
+
+      const filterSel = document.getElementById("filterCategorySelect");
+      if (filterSel.value === currentCat) {
+        filterSel.value = "ALL";
+      }
+
+      renderAll(window.categories[0]);
+      showToast(`'${currentCat}' 카테고리가 삭제되었습니다`);
     }
 
     function renderCategoryDropdowns(selectValue = null) {
@@ -686,35 +772,40 @@
       filterSel.value = (prevFilterVal === "ALL" || window.categories.includes(prevFilterVal)) ? prevFilterVal : "ALL";
     }
 
+    // 기존 #태그 자리에 카테고리 버튼들을 나열
+    function renderCategoryChips() {
+      const filterSel = document.getElementById("filterCategorySelect");
+      const currentFilter = filterSel.value || "ALL";
+      const container = document.getElementById("catChips");
+
+      const allBtn = `<button class="chip ${currentFilter === 'ALL' ? 'active' : ''}" onclick="selectCategoryChip('ALL')">전체</button>`;
+      const catBtns = window.categories.map(cat => `
+        <button class="chip ${currentFilter === cat ? 'active' : ''}" onclick="selectCategoryChip('${escapeHtml(cat)}')">📁 ${escapeHtml(cat)}</button>
+      `).join("");
+
+      container.innerHTML = allBtn + catBtns;
+    }
+
+    function selectCategoryChip(cat) {
+      const filterSel = document.getElementById("filterCategorySelect");
+      filterSel.value = (filterSel.value === cat && cat !== "ALL") ? "ALL" : cat;
+      renderCategoryChips();
+      renderList();
+    }
+
     function toggleFavFilter() {
       window.onlyFav = !window.onlyFav;
       document.getElementById("favFilterBtn").classList.toggle("active", window.onlyFav);
       renderList();
     }
 
-    function toggleTag(tag) {
-      window.selectedTag = (window.selectedTag === tag) ? "" : tag;
-      renderAll();
-    }
-
-    function renderAll() {
-      renderCategoryDropdowns();
-      renderTags();
+    function renderAll(selectValue = null) {
+      renderCategoryDropdowns(selectValue);
+      renderCategoryChips();
       renderList();
     }
 
-    function renderTags() {
-      const tagSet = new Set();
-      window.quotes.forEach(q => (q.tags || []).forEach(t => tagSet.add(t)));
-      const container = document.getElementById("tagChips");
-      container.innerHTML = Array.from(tagSet).map(tag => `
-        <button class="chip ${window.selectedTag === tag ? 'active' : ''}" onclick="toggleTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>
-      `).join("");
-    }
-
     // AND / OR 검색 평가 함수
-    // 규칙: 'OR' 또는 '|' 로 나뉜 그룹 중 하나라도 만족하면 true (OR 조건)
-    //       각 그룹 내부의 공백으로 구분된 단어들은 모두 포함되어야 true (AND 조건)
     function matchesSearchQuery(haystack, rawQuery) {
       if (!rawQuery) return { matched: true, mode: "" };
       const text = haystack.toLowerCase();
@@ -743,15 +834,16 @@
     function renderList() {
       const keyword = document.getElementById("searchInput").value.trim();
       const selectedCat = document.getElementById("filterCategorySelect").value;
+      renderCategoryChips();
+
       let activeMode = "";
 
       const filtered = window.quotes.filter(q => {
         if (window.onlyFav && !q.favorite) return false;
         if (selectedCat !== "ALL" && (q.category || "일반") !== selectedCat) return false;
-        if (window.selectedTag && !(q.tags || []).includes(window.selectedTag)) return false;
 
         if (keyword) {
-          const hay = `${q.category || ""} ${q.text} ${(q.tags || []).join(" ")} ${q.source || ""}`;
+          const hay = `${q.category || ""} ${q.text} ${q.source || ""}`;
           const res = matchesSearchQuery(hay, keyword);
           activeMode = res.mode;
           if (!res.matched) return false;
@@ -784,10 +876,7 @@
             </div>
 
             <div>
-              <div class="quote-meta" style="margin-bottom:8px;">
-                ${(q.tags || []).map(t => `<span>#${escapeHtml(t)}</span>`).join("")}
-                ${safeSource ? `<span>· 출처: ${safeSource}</span>` : ""}
-              </div>
+              ${safeSource ? `<div class="quote-meta" style="margin-bottom:8px;"><span>출처: ${safeSource}</span></div>` : ""}
               <div class="card-actions">
                 <button class="act-btn primary" onclick="copyPlain('${q.id}')">📋 복사</button>
                 ${q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처 포함 복사</button>` : ""}
@@ -828,19 +917,39 @@
       document.getElementById("quoteInput").focus();
     }
 
-    // 음성 입력 (한국어)
+    // 음성 입력 (한국어, 10초 후 자동 종료 + 작동 시 빨간색 표시)
+    let activeRecognition = null;
+    let activeSpeechTimer = null;
+
     function startSpeech(targetId, btnId, triggerSearch = false) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
         alert("이 브라우저에서는 음성 인식을 지원하지 않습니다. 크롬이나 삼성 인터넷을 사용해 주세요.");
         return;
       }
+
+      // 이미 녹음 중이면 즉시 중지
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        return;
+      }
+
       const recognition = new SpeechRecognition();
       recognition.lang = "ko-KR";
       recognition.interimResults = false;
+      activeRecognition = recognition;
 
       const btn = document.getElementById(btnId);
       btn.classList.add("recording");
+      showToast("음성 인식 중... (10초 후 자동 종료)");
+
+      // 10초 후 자동 종료
+      activeSpeechTimer = setTimeout(() => {
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+          showToast("10초가 지나 음성 인식이 종료되었습니다");
+        }
+      }, 10000);
 
       recognition.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
@@ -848,60 +957,27 @@
         el.value = triggerSearch ? transcript : (el.value ? el.value + " " + transcript : transcript);
         if (triggerSearch) renderList();
       };
-      recognition.onerror = () => showToast("음성 인식이 중단되었습니다");
-      recognition.onend = () => btn.classList.remove("recording");
-      recognition.start();
-    }
-
-    // JSON 백업 및 복원
-    function exportJSON() {
-      const payload = { categories: window.categories, quotes: window.quotes };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `QuoteNote_백업_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (Array.isArray(imported)) {
-            window.quotes = imported;
-          } else if (imported && Array.isArray(imported.quotes)) {
-            window.quotes = imported.quotes;
-            if (Array.isArray(imported.categories)) {
-              window.categories = imported.categories;
-              window.saveCategories();
-            }
-          }
-          window.saveLocalQuotes();
-          renderAll();
-          showToast(`${window.quotes.length}개의 문구를 불러왔습니다`);
-        } catch {
-          alert("올바른 JSON 백업 파일이 아닙니다.");
-        }
+      recognition.onerror = () => {
+        showToast("음성 인식이 중단되었습니다");
       };
-      reader.readAsText(file);
+      recognition.onend = () => {
+        clearTimeout(activeSpeechTimer);
+        btn.classList.remove("recording");
+        activeRecognition = null;
+      };
+
+      recognition.start();
     }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // Service Worker 등록 (QuoteNote 전용 범위 './')
+    // Service Worker 등록
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
-          .then((reg) => {
-            reg.update();
-          })
+          .then((reg) => reg.update())
           .catch(err => console.error("Service Worker 등록 실패:", err));
       });
     }
