@@ -1,0 +1,23 @@
+{
+  "name": "말로 쓰는 챙길 목록",
+  "short_name": "챙길목록",
+  "description": "말로 편하게 기록하고 관리하는 1~4번 챙길 목록 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1b64da",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
