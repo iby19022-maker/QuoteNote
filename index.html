@@ -22,7 +22,7 @@
       --card: #FFFFFF;
       --text: #111827;
       --sub: #4B5563;
-      --border: #E5E7EB;
+      --border: #D1D5DB;
       --star: #F59E0B;
       --danger: #DC2626;
     }
@@ -49,7 +49,7 @@
       align-items: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px; }
     .sync-box { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
     .sync-badge {
       background: rgba(255,255,255,0.18);
@@ -93,10 +93,10 @@
       border-radius: 14px;
       padding: 18px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      border: 1px solid var(--border);
+      border: 1px solid #E5E7EB;
     }
     .panel-title {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
       margin-bottom: 12px;
       display: flex;
@@ -104,32 +104,40 @@
       align-items: center;
     }
 
-    .type-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    /* 카테고리 드롭다운 선택 줄 */
+    .cat-row {
+      display: flex;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .type-btn {
-      padding: 10px;
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
       border: 1.5px solid var(--border);
-      background: #fff;
       border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--sub);
-      cursor: pointer;
+      font-size: 0.98rem;
+      background-color: #fff;
+      color: var(--text);
     }
-    .type-btn.active {
-      border-color: var(--primary);
+    select:focus, textarea:focus, input:focus { outline: none; border-color: var(--primary); }
+
+    .btn-add-cat {
+      flex: 0 0 auto;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
       background: var(--primary-light);
       color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .textarea-wrap { position: relative; margin-bottom: 10px; }
     textarea {
       width: 100%;
-      min-height: 115px;
+      min-height: 120px;
       padding: 12px;
       padding-right: 46px;
       border: 1.5px solid var(--border);
@@ -138,7 +146,6 @@
       resize: vertical;
       font-family: inherit;
     }
-    textarea:focus, input:focus { outline: none; border-color: var(--primary); }
 
     .btn-mic {
       position: absolute;
@@ -157,13 +164,6 @@
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
     .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-    }
 
     .btn-save {
       width: 100%;
@@ -180,7 +180,7 @@
     .backup-bar {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px dashed #E5E7EB;
       display: flex;
       gap: 8px;
     }
@@ -188,7 +188,7 @@
       flex: 1;
       padding: 8px;
       background: #F9FAFB;
-      border: 1px solid var(--border);
+      border: 1px solid #E5E7EB;
       border-radius: 8px;
       font-size: 0.85rem;
       color: var(--sub);
@@ -199,12 +199,11 @@
     /* 검색 및 필터 영역 */
     .search-box {
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
     .search-box input {
       padding: 12px 44px 12px 14px;
       font-size: 1.02rem;
-      background: #fff;
     }
     .search-mic {
       position: absolute;
@@ -216,35 +215,42 @@
       font-size: 1.2rem;
       cursor: pointer;
     }
+    .search-guide {
+      font-size: 0.82rem;
+      color: var(--sub);
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
 
-    .tabs {
-      display: flex;
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
       margin-bottom: 10px;
+      align-items: center;
     }
-    .tab {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+    .fav-toggle {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
       background: #fff;
-      font-size: 0.92rem;
-      font-weight: 600;
-      white-space: nowrap;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--sub);
       cursor: pointer;
+      white-space: nowrap;
     }
-    .tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .fav-toggle.active {
+      background: #FEF3C7;
+      border-color: var(--star);
+      color: #92400E;
     }
 
     .tag-chips {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .chip {
       padding: 5px 11px;
@@ -256,6 +262,14 @@
       border: none;
     }
     .chip.active { background: var(--accent); color: #fff; }
+
+    .result-info {
+      font-size: 0.86rem;
+      color: var(--sub);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
 
     /* 문구 카드 리스트 */
     .card-grid {
@@ -271,7 +285,7 @@
       background: var(--card);
       border-radius: 14px;
       padding: 16px;
-      border: 1px solid var(--border);
+      border: 1px solid #E5E7EB;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
       display: flex;
       flex-direction: column;
@@ -284,19 +298,19 @@
       align-items: center;
       gap: 8px;
     }
-    .badge {
-      font-size: 0.78rem;
+    .badge-cat {
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 6px;
+      background: #DBEAFE;
+      color: #1E40AF;
     }
-    .badge-send { background: #DBEAFE; color: #1E40AF; }
-    .badge-inspire { background: #CCFBF1; color: #115E59; }
 
     .btn-star {
       background: none;
       border: none;
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       cursor: pointer;
       color: #D1D5DB;
     }
@@ -328,7 +342,7 @@
       min-width: 80px;
       padding: 9px 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
+      border: 1px solid #E5E7EB;
       background: #F9FAFB;
       font-size: 0.9rem;
       font-weight: 600;
@@ -386,7 +400,7 @@
 <body>
 
   <header>
-   <h1>📖 QuoteNote</h1>
+    <h1>📖 QuoteNote</h1>
     <div class="sync-box">
       <span id="syncStatus" class="sync-badge">로컬 모드</span>
       <button id="authBtn" class="btn-auth" onclick="toggleGoogleAuth()">구글 동기화</button>
@@ -398,22 +412,22 @@
     <section class="panel editor-panel" id="editorSection">
       <div class="panel-title">
         <span>✍️ 새 문구·영감 기록</span>
-        <span style="font-size:0.8rem; color:var(--sub);">팁: {이름} 입력 시 호칭 치환</span>
       </div>
 
-      <div class="type-switch">
-        <button type="button" class="type-btn active" id="typeSend" onclick="selectType('send')">💌 인사·전송용</button>
-        <button type="button" class="type-btn" id="typeInspire" onclick="selectType('inspire')">💡 영감·인용용</button>
+      <!-- 카테고리 탑다운 메뉴 + 새 카테고리 추가 -->
+      <div class="cat-row">
+        <select id="categorySelect" aria-label="카테고리 선택"></select>
+        <button type="button" class="btn-add-cat" onclick="promptNewCategory()">+ 카테고리</button>
       </div>
 
       <div class="textarea-wrap">
-        <textarea id="quoteInput" placeholder="마음에 와닿은 글귀나 지인에게 보낼 문구를 적거나 마이크를 눌러 말씀하세요..."></textarea>
+        <textarea id="quoteInput" placeholder="마음에 와닿은 글귀나 보낼 문구를 적거나 마이크를 눌러 말씀하세요..."></textarea>
         <button type="button" class="btn-mic" id="micInputBtn" title="음성 입력" onclick="startSpeech('quoteInput', 'micInputBtn')">🎤</button>
       </div>
 
       <div class="input-row">
-        <input type="text" id="tagInput" placeholder="태그 (예: 안부, 작사, 비)" />
-        <input type="text" id="sourceInput" placeholder="출처 (예: 책 제목, 직접 메모)" />
+        <input type="text" id="tagInput" placeholder="태그 (쉼표 구분: 안부, 비)" />
+        <input type="text" id="sourceInput" placeholder="출처 (책 제목, 직접 메모)" />
       </div>
 
       <button type="button" class="btn-save" onclick="addQuote()">저장하기</button>
@@ -427,21 +441,27 @@
       </div>
     </section>
 
-    <!-- 우측: 검색 + 필터 + 문구 목록 -->
+    <!-- 우측: AND/OR 검색 + 카테고리 탑다운 필터 + 문구 목록 -->
     <section>
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="문구, 태그, 출처로 즉시 검색..." oninput="renderList()" />
+        <input type="text" id="searchInput" placeholder="검색어 입력 (예: 저녁 감사 / 비 OR 눈)" oninput="renderList()" />
         <button type="button" class="search-mic" id="micSearchBtn" title="음성 검색" onclick="startSpeech('searchInput', 'micSearchBtn', true)">🎤</button>
       </div>
+      <div class="search-guide">
+        💡 <b>띄어쓰기</b> = AND(모두 포함) &nbsp;|&nbsp; <b>OR</b> 또는 <b>|</b> = OR(하나라도 포함)
+      </div>
 
-      <div class="tabs">
-        <button class="tab active" data-filter="all" onclick="setTab('all', this)">전체</button>
-        <button class="tab" data-filter="fav" onclick="setTab('fav', this)">★ 즐겨찾기</button>
-        <button class="tab" data-filter="send" onclick="setTab('send', this)">💌 인사·전송용</button>
-        <button class="tab" data-filter="inspire" onclick="setTab('inspire', this)">💡 영감·인용용</button>
+      <div class="filter-bar">
+        <select id="filterCategorySelect" aria-label="카테고리별 보기" onchange="renderList()"></select>
+        <button type="button" id="favFilterBtn" class="fav-toggle" onclick="toggleFavFilter()">★ 즐겨찾기만</button>
       </div>
 
       <div class="tag-chips" id="tagChips"></div>
+
+      <div class="result-info">
+        <span id="resultCount">총 0개 문구</span>
+        <span id="activeRuleText"></span>
+      </div>
 
       <div class="card-grid" id="cardGrid"></div>
     </section>
@@ -460,28 +480,30 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================================
-    // [중요] Firebase 콘솔에서 발급받은 본인 프로젝트 설정값을 아래에 붙여넣으세요.
-    // 설정 전까지는 자동으로 브라우저 로컬 스토리지(오프라인 모드)로 동작합니다.
+    // [중요] Firebase 콘솔 > 설정(톱니바퀴) > 일반 > 내 앱에서 복사한 6줄을 넣으세요.
     // =========================================================================
-const firebaseConfig = {
-  apiKey: "AIzaSyAoDQgq-X0XhK344NfHYecSq5a_DIG59Gg",
-  authDomain: "quotenote-24ec1.firebaseapp.com",
-  projectId: "quotenote-24ec1",
-  storageBucket: "quotenote-24ec1.firebasestorage.app",
-  messagingSenderId: "360173494888",
-  appId: "1:360173494888:web:19d49534db84d3819091dd",
-  measurementId: "G-3LE8KW05W1"
-};
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
 
     const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
     let auth = null, db = null, currentUser = null, unsubscribeSnapshot = null;
 
-    // 초기 샘플 데이터
+    // 기존 장보기 앱과 충돌하지 않도록 전용 스토리지 키 사용
+    const STORAGE_QUOTES_KEY = "quotenote_data_v2";
+    const STORAGE_CATS_KEY = "quotenote_cats_v2";
+
+    const DEFAULT_CATEGORIES = ["안부·인사", "위로·격려", "글쓰기·인용", "작사·시상", "명언·단상"];
     const DEFAULT_QUOTES = [
       {
         id: "sample_1",
-        type: "send",
-        text: "{이름}님, 오늘 하루도 참 애쓰셨습니다. 편안하고 따뜻한 저녁 시간 보내세요.",
+        category: "안부·인사",
+        text: "오늘 하루도 참 애쓰셨습니다. 편안하고 따뜻한 저녁 시간 보내세요.",
         tags: ["안부", "저녁인사"],
         source: "기본 샘플",
         favorite: true,
@@ -489,21 +511,20 @@ const firebaseConfig = {
       },
       {
         id: "sample_2",
-        type: "inspire",
+        category: "글쓰기·인용",
         text: "바람이 불지 않을 때 바람개비를 돌리는 방법은, 내가 앞으로 달려나가는 것이다.",
-        tags: ["격려", "글쓰기인용"],
+        tags: ["격려", "글쓰기"],
         source: "작자 미상",
         favorite: true,
         createdAt: Date.now() - 1000
       }
     ];
 
-    window.quotes = JSON.parse(localStorage.getItem("my_quotes_v1")) || DEFAULT_QUOTES;
-    window.currentType = "send";
-    window.currentTab = "all";
+    window.categories = JSON.parse(localStorage.getItem(STORAGE_CATS_KEY)) || DEFAULT_CATEGORIES;
+    window.quotes = JSON.parse(localStorage.getItem(STORAGE_QUOTES_KEY)) || DEFAULT_QUOTES;
+    window.onlyFav = false;
     window.selectedTag = "";
 
-    // Firebase 초기화
     if (isFirebaseConfigured) {
       const app = initializeApp(firebaseConfig);
       auth = getAuth(app);
@@ -523,7 +544,7 @@ const firebaseConfig = {
           statusEl.textContent = "로그인 필요";
           authBtn.textContent = "구글 동기화";
           if (unsubscribeSnapshot) unsubscribeSnapshot();
-          window.quotes = JSON.parse(localStorage.getItem("my_quotes_v1")) || DEFAULT_QUOTES;
+          window.quotes = JSON.parse(localStorage.getItem(STORAGE_QUOTES_KEY)) || DEFAULT_QUOTES;
           window.renderAll();
         }
       });
@@ -534,14 +555,21 @@ const firebaseConfig = {
       const q = query(collection(db, "users", uid, "quotes"), orderBy("createdAt", "desc"));
       unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
         window.quotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        // DB에 있는 사용자 카테고리도 자동 병합
+        window.quotes.forEach(item => {
+          if (item.category && !window.categories.includes(item.category)) {
+            window.categories.push(item.category);
+          }
+        });
+        localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(window.categories));
+        localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
         window.renderAll();
       });
     }
 
     window.toggleGoogleAuth = async () => {
       if (!isFirebaseConfigured) {
-        alert("index.html 상단의 firebaseConfig에 본인 Firebase 설정값을 먼저 입력해 주세요.\n(현재는 이 기기의 로컬 저장소로 작동 중입니다.)");
+        alert("index.html 상단의 firebaseConfig에 본인 Firebase 설정값 6줄을 먼저 입력해 주세요.");
         return;
       }
       if (currentUser) {
@@ -558,12 +586,13 @@ const firebaseConfig = {
       const text = document.getElementById("quoteInput").value.trim();
       if (!text) { showToast("문구 내용을 입력해 주세요"); return; }
 
+      const category = document.getElementById("categorySelect").value || "일반";
       const rawTags = document.getElementById("tagInput").value.trim();
       const tags = rawTags ? rawTags.split(",").map(t => t.replace(/^#/, "").trim()).filter(Boolean) : [];
       const source = document.getElementById("sourceInput").value.trim();
 
       const newItem = {
-        type: window.currentType,
+        category,
         text,
         tags,
         source,
@@ -575,7 +604,7 @@ const firebaseConfig = {
         await addDoc(collection(db, "users", currentUser.uid, "quotes"), newItem);
       } else {
         window.quotes.unshift({ id: "local_" + Date.now(), ...newItem });
-        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
         window.renderAll();
       }
 
@@ -594,7 +623,7 @@ const firebaseConfig = {
         await updateDoc(doc(db, "users", currentUser.uid, "quotes", id), { favorite: nextFav });
       } else {
         target.favorite = nextFav;
-        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
         window.renderAll();
       }
     };
@@ -605,26 +634,61 @@ const firebaseConfig = {
         await deleteDoc(doc(db, "users", currentUser.uid, "quotes", id));
       } else {
         window.quotes = window.quotes.filter(q => q.id !== id);
-        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
         window.renderAll();
       }
       showToast("삭제되었습니다");
+    };
+
+    window.saveCategories = () => {
+      localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(window.categories));
+    };
+
+    window.saveLocalQuotes = () => {
+      localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
     };
 
     window.renderAll();
   </script>
 
   <script>
-    function selectType(type) {
-      window.currentType = type;
-      document.getElementById("typeSend").classList.toggle("active", type === "send");
-      document.getElementById("typeInspire").classList.toggle("active", type === "inspire");
+    function promptNewCategory() {
+      const name = prompt("새로 만들 카테고리 이름을 입력하세요 (예: 계절인사, 독서메모):");
+      if (!name) return;
+      const trimmed = name.trim();
+      if (!trimmed) return;
+
+      if (!window.categories.includes(trimmed)) {
+        window.categories.push(trimmed);
+        window.saveCategories();
+      }
+      renderCategoryDropdowns(trimmed);
+      showToast(`'${trimmed}' 카테고리가 추가되었습니다`);
     }
 
-    function setTab(tab, el) {
-      window.currentTab = tab;
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      el.classList.add("active");
+    function renderCategoryDropdowns(selectValue = null) {
+      const inputSel = document.getElementById("categorySelect");
+      const filterSel = document.getElementById("filterCategorySelect");
+      const prevInputVal = selectValue || inputSel.value;
+      const prevFilterVal = filterSel.value || "ALL";
+
+      inputSel.innerHTML = window.categories
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join("");
+      if (prevInputVal && window.categories.includes(prevInputVal)) {
+        inputSel.value = prevInputVal;
+      }
+
+      filterSel.innerHTML = `<option value="ALL">📂 전체 카테고리 보기</option>` +
+        window.categories
+          .map(c => `<option value="${escapeHtml(c)}">📁 ${escapeHtml(c)}</option>`)
+          .join("");
+      filterSel.value = (prevFilterVal === "ALL" || window.categories.includes(prevFilterVal)) ? prevFilterVal : "ALL";
+    }
+
+    function toggleFavFilter() {
+      window.onlyFav = !window.onlyFav;
+      document.getElementById("favFilterBtn").classList.toggle("active", window.onlyFav);
       renderList();
     }
 
@@ -634,6 +698,7 @@ const firebaseConfig = {
     }
 
     function renderAll() {
+      renderCategoryDropdowns();
       renderTags();
       renderList();
     }
@@ -643,33 +708,68 @@ const firebaseConfig = {
       window.quotes.forEach(q => (q.tags || []).forEach(t => tagSet.add(t)));
       const container = document.getElementById("tagChips");
       container.innerHTML = Array.from(tagSet).map(tag => `
-        <button class="chip ${window.selectedTag === tag ? 'active' : ''}" onclick="toggleTag('${tag}')">#${tag}</button>
+        <button class="chip ${window.selectedTag === tag ? 'active' : ''}" onclick="toggleTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>
       `).join("");
     }
 
+    // AND / OR 검색 평가 함수
+    // 규칙: 'OR' 또는 '|' 로 나뉜 그룹 중 하나라도 만족하면 true (OR 조건)
+    //       각 그룹 내부의 공백으로 구분된 단어들은 모두 포함되어야 true (AND 조건)
+    function matchesSearchQuery(haystack, rawQuery) {
+      if (!rawQuery) return { matched: true, mode: "" };
+      const text = haystack.toLowerCase();
+      const orGroups = rawQuery
+        .split(/\s+OR\s+|\|/i)
+        .map(g => g.trim())
+        .filter(Boolean);
+
+      if (orGroups.length === 0) return { matched: true, mode: "" };
+
+      const isOrUsed = orGroups.length > 1;
+      const isAndUsed = orGroups.some(g => g.split(/\s+/).filter(Boolean).length > 1);
+      let modeLabel = "";
+      if (isOrUsed && isAndUsed) modeLabel = "AND + OR 복합 검색";
+      else if (isOrUsed) modeLabel = "OR 검색 적용";
+      else if (isAndUsed) modeLabel = "AND 검색 적용";
+
+      const matched = orGroups.some(group => {
+        const andTerms = group.toLowerCase().split(/\s+/).filter(Boolean);
+        return andTerms.every(term => text.includes(term));
+      });
+
+      return { matched, mode: modeLabel };
+    }
+
     function renderList() {
-      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const keyword = document.getElementById("searchInput").value.trim();
+      const selectedCat = document.getElementById("filterCategorySelect").value;
+      let activeMode = "";
+
       const filtered = window.quotes.filter(q => {
-        if (window.currentTab === "fav" && !q.favorite) return false;
-        if (window.currentTab === "send" && q.type !== "send") return false;
-        if (window.currentTab === "inspire" && q.type !== "inspire") return false;
+        if (window.onlyFav && !q.favorite) return false;
+        if (selectedCat !== "ALL" && (q.category || "일반") !== selectedCat) return false;
         if (window.selectedTag && !(q.tags || []).includes(window.selectedTag)) return false;
+
         if (keyword) {
-          const hay = `${q.text} ${(q.tags || []).join(" ")} ${q.source || ""}`.toLowerCase();
-          if (!hay.includes(keyword)) return false;
+          const hay = `${q.category || ""} ${q.text} ${(q.tags || []).join(" ")} ${q.source || ""}`;
+          const res = matchesSearchQuery(hay, keyword);
+          activeMode = res.mode;
+          if (!res.matched) return false;
         }
         return true;
       });
 
+      document.getElementById("resultCount").textContent = `검색 결과 ${filtered.length}건`;
+      document.getElementById("activeRuleText").textContent = activeMode;
+
       const grid = document.getElementById("cardGrid");
       if (filtered.length === 0) {
-        grid.innerHTML = `<div style="padding:32px; text-align:center; color:#6B7280;">조건에 맞는 문구가 없습니다.</div>`;
+        grid.innerHTML = `<div style="padding:32px; text-align:center; color:#6B7280; grid-column:1/-1;">조건에 맞는 문구가 없습니다.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(q => {
-        const isSend = q.type === "send";
-        const hasNameVar = q.text.includes("{이름}");
+        const safeCat = escapeHtml(q.category || "일반");
         const safeText = escapeHtml(q.text);
         const safeSource = escapeHtml(q.source || "");
 
@@ -677,9 +777,7 @@ const firebaseConfig = {
           <article class="quote-card">
             <div>
               <div class="card-top">
-                <span class="badge ${isSend ? 'badge-send' : 'badge-inspire'}">
-                  ${isSend ? '💌 인사·전송용' : '💡 영감·인용용'}
-                </span>
+                <span class="badge-cat">📁 ${safeCat}</span>
                 <button class="btn-star ${q.favorite ? 'fav' : ''}" onclick="toggleFav('${q.id}')" title="즐겨찾기">★</button>
               </div>
               <p class="quote-text" style="margin-top:10px;">${safeText}</p>
@@ -692,8 +790,7 @@ const firebaseConfig = {
               </div>
               <div class="card-actions">
                 <button class="act-btn primary" onclick="copyPlain('${q.id}')">📋 복사</button>
-                ${isSend && hasNameVar ? `<button class="act-btn" onclick="copyWithName('${q.id}')">👤 호칭 넣어 복사</button>` : ""}
-                ${!isSend && q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처 포함 복사</button>` : ""}
+                ${q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처 포함 복사</button>` : ""}
                 <button class="act-btn del" onclick="deleteQuote('${q.id}')" title="삭제">🗑️</button>
               </div>
             </div>
@@ -706,15 +803,6 @@ const firebaseConfig = {
       const q = window.quotes.find(item => item.id === id);
       if (!q) return;
       copyToClipboard(q.text, "문구가 복사되었습니다");
-    }
-
-    function copyWithName(id) {
-      const q = window.quotes.find(item => item.id === id);
-      if (!q) return;
-      const name = prompt("받는 분의 성함이나 호칭을 입력하세요 (예: 홍길동, 김 부장):");
-      if (name === null) return;
-      const replaced = q.text.replaceAll("{이름}", name.trim());
-      copyToClipboard(replaced, `"${name.trim()}" 호칭을 넣어 복사했습니다`);
     }
 
     function copyWithCitation(id) {
@@ -767,11 +855,12 @@ const firebaseConfig = {
 
     // JSON 백업 및 복원
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(window.quotes, null, 2)], { type: "application/json" });
+      const payload = { categories: window.categories, quotes: window.quotes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `문구아카이브_백업_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `QuoteNote_백업_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -785,10 +874,16 @@ const firebaseConfig = {
           const imported = JSON.parse(e.target.result);
           if (Array.isArray(imported)) {
             window.quotes = imported;
-            localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
-            renderAll();
-            showToast(`${imported.length}개의 문구를 불러왔습니다`);
+          } else if (imported && Array.isArray(imported.quotes)) {
+            window.quotes = imported.quotes;
+            if (Array.isArray(imported.categories)) {
+              window.categories = imported.categories;
+              window.saveCategories();
+            }
           }
+          window.saveLocalQuotes();
+          renderAll();
+          showToast(`${window.quotes.length}개의 문구를 불러왔습니다`);
         } catch {
           alert("올바른 JSON 백업 파일이 아닙니다.");
         }
@@ -797,14 +892,16 @@ const firebaseConfig = {
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    // Service Worker 등록
+    // Service Worker 등록 (QuoteNote 전용 범위 './')
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-          .then(() => console.log("Service Worker 등록 완료"))
+        navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+          .then((reg) => {
+            reg.update();
+          })
           .catch(err => console.error("Service Worker 등록 실패:", err));
       });
     }
