@@ -3,516 +3,810 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1b64da" />
-  <title>챙길 목록</title>
+  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>QuoteNote</title>
+
+  <!-- PWA Manifest & Icons 연결 -->
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    :root {
+      --primary: #1E3A8A;
+      --primary-light: #EFF6FF;
+      --accent: #0F766E;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #111827;
+      --sub: #4B5563;
+      --border: #E5E7EB;
+      --star: #F59E0B;
+      --danger: #DC2626;
     }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #f4f6f8;
-      color: #1a1a1a;
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 84px;
     }
 
+    /* 상단 헤더 */
     header {
-      background-color: #1b64da;
-      color: #ffffff;
-      padding: 14px 16px 10px;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
+    .sync-box { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+    .sync-badge {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .btn-auth {
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* 레이아웃 컨테이너 (PC 2단 / 모바일 1단) */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      body { padding-bottom: 24px; }
+      .container {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+      .editor-panel { position: sticky; top: 72px; }
+      .mobile-fab { display: none !important; }
+    }
+
+    /* 입력 패널 */
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    header h1 {
-      font-size: 21px;
-      font-weight: 700;
-    }
-
-    .clear-btn {
-      background-color: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .clear-btn:active {
-      background-color: rgba(255, 255, 255, 0.35);
-    }
-
-    /* 1, 2, 3, 4 탭 영역 */
-    .tab-bar {
+    .type-switch {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background-color: #1b64da;
-      padding: 0 12px 10px;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      margin-bottom: 12px;
+    }
+    .type-btn {
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .type-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
     }
 
-    .tab-btn {
-      background-color: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      border: 2px solid transparent;
+    .textarea-wrap { position: relative; margin-bottom: 10px; }
+    textarea {
+      width: 100%;
+      min-height: 115px;
+      padding: 12px;
+      padding-right: 46px;
+      border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 8px 0;
-      font-size: 18px;
+      font-size: 1.05rem;
+      resize: vertical;
+      font-family: inherit;
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--primary); }
+
+    .btn-mic {
+      position: absolute;
+      right: 8px;
+      bottom: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .btn-mic.recording { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    /* 비어 있는 현재 선택 탭 */
-    .tab-btn.active {
-      background-color: #ffffff;
-      color: #1b64da;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-    }
-
-    /* 기록이 있는 탭 (녹색 표시) */
-    .tab-btn.has-items {
-      background-color: #12b886;
-      color: #ffffff;
-      border-color: #96f2d7;
-    }
-
-    /* 기록이 있는 탭이면서 현재 선택된 탭 */
-    .tab-btn.has-items.active {
-      background-color: #099268;
-      color: #ffffff;
-      border-color: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-    }
-
-    /* 수동 입력창 */
-    .manual-input-box {
+    .backup-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
       display: flex;
-      padding: 8px 12px;
-      background-color: #ffffff;
-      border-bottom: 1px solid #e1e4e8;
-      gap: 6px;
+      gap: 8px;
     }
-
-    .manual-input-box input {
+    .btn-sub {
       flex: 1;
-      font-size: 17px;
-      padding: 8px 12px;
-      border: 2px solid #d0d7de;
+      padding: 8px;
+      background: #F9FAFB;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      outline: none;
+      font-size: 0.85rem;
+      color: var(--sub);
+      cursor: pointer;
+      text-align: center;
     }
 
-    .manual-input-box input:focus {
-      border-color: #1b64da;
+    /* 검색 및 필터 영역 */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
     }
-
-    .manual-input-box button {
-      background-color: #333d4b;
-      color: white;
+    .search-box input {
+      padding: 12px 44px 12px 14px;
+      font-size: 1.02rem;
+      background: #fff;
+    }
+    .search-mic {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
       border: none;
-      border-radius: 8px;
-      padding: 0 16px;
-      font-size: 16px;
-      font-weight: 600;
+      background: transparent;
+      font-size: 1.2rem;
       cursor: pointer;
     }
 
-    /* 목록 영역 (간격 축소) */
-    .list-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px;
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
-    .empty-msg {
-      text-align: center;
-      color: #6b7684;
-      font-size: 17px;
-      margin-top: 50px;
-      line-height: 1.6;
+    .tag-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chip {
+      padding: 5px 11px;
+      background: #E5E7EB;
+      color: #374151;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: none;
+    }
+    .chip.active { background: var(--accent); color: #fff; }
+
+    /* 문구 카드 리스트 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 1120px) {
+      .card-grid { grid-template-columns: 1fr 1fr; }
     }
 
-    ul {
-      list-style: none;
+    .quote-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    li {
-      background-color: #ffffff;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 19px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-      transition: all 0.15s ease;
-      cursor: pointer;
-      user-select: none;
+      gap: 12px;
     }
-
-    li:active {
-      transform: scale(0.99);
-    }
-
-    .item-left {
+    .card-top {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex: 1;
+      gap: 8px;
     }
-
-    .checkbox {
-      width: 22px;
-      height: 22px;
-      border: 2.5px solid #1b64da;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
     }
+    .badge-send { background: #DBEAFE; color: #1E40AF; }
+    .badge-inspire { background: #CCFBF1; color: #115E59; }
 
-    /* 완료된 항목 스타일 */
-    li.done {
-      background-color: #e9ecef;
-      color: #8b95a1;
-      box-shadow: none;
-    }
-
-    li.done .checkbox {
-      background-color: #8b95a1;
-      border-color: #8b95a1;
-    }
-
-    li.done .checkbox::after {
-      content: '✓';
-      color: white;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    li.done .item-text {
-      text-decoration: line-through;
-    }
-
-    .delete-single {
+    .btn-star {
       background: none;
       border: none;
-      color: #adb5bd;
-      font-size: 18px;
-      padding: 2px 6px;
+      font-size: 1.3rem;
       cursor: pointer;
+      color: #D1D5DB;
     }
+    .btn-star.fav { color: var(--star); }
 
-    /* 하단 음성 인식 버튼 영역 */
-    .voice-area {
-      background-color: #ffffff;
-      padding: 10px 14px 16px;
-      border-top: 1px solid #e1e4e8;
-      text-align: center;
+    .quote-text {
+      font-size: 1.12rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: keep-all;
     }
-
-    .status-text {
-      font-size: 14px;
-      color: #4e5968;
-      margin-bottom: 8px;
-      min-height: 18px;
-    }
-
-    .mic-btn {
-      width: 100%;
-      background-color: #1b64da;
-      color: #ffffff;
-      border: none;
-      border-radius: 14px;
-      padding: 15px;
-      font-size: 20px;
-      font-weight: 700;
+    .quote-meta {
+      font-size: 0.85rem;
+      color: var(--sub);
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 10px rgba(27, 100, 218, 0.25);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #F3F4F6;
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F9FAFB;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .act-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .act-btn.del {
+      flex: 0 0 auto;
+      color: var(--danger);
+      padding: 9px 11px;
+    }
+
+    /* 모바일 하단 빠른 이동 버튼 */
+    .mobile-fab {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(30,58,138,0.35);
+      z-index: 90;
       cursor: pointer;
     }
 
-    .mic-btn.listening {
-      background-color: #e03131;
-      box-shadow: 0 4px 10px rgba(224, 49, 49, 0.3);
-      animation: pulse 1.2s infinite;
+    /* 토스트 메시지 */
+    #toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+      white-space: nowrap;
     }
-
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.015); }
-      100% { transform: scale(1); }
-    }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>🛒 챙길 목록 <span id="currentTabLabel" style="font-size: 16px; opacity: 0.9;">(1번)</span></h1>
-    <button class="clear-btn" onclick="clearCompleted()">완료 항목 삭제</button>
+   <h1>📖 QuoteNote</h1>
+    <div class="sync-box">
+      <span id="syncStatus" class="sync-badge">로컬 모드</span>
+      <button id="authBtn" class="btn-auth" onclick="toggleGoogleAuth()">구글 동기화</button>
+    </div>
   </header>
 
-  <!-- 1, 2, 3, 4 목록 선택 탭 -->
-  <div class="tab-bar">
-    <button class="tab-btn active" onclick="switchTab(1)" id="tab-1">1</button>
-    <button class="tab-btn" onclick="switchTab(2)" id="tab-2">2</button>
-    <button class="tab-btn" onclick="switchTab(3)" id="tab-3">3</button>
-    <button class="tab-btn" onclick="switchTab(4)" id="tab-4">4</button>
-  </div>
+  <main class="container">
+    <!-- 좌측(모바일 상단): 새 문구 / 영감 기록 패널 -->
+    <section class="panel editor-panel" id="editorSection">
+      <div class="panel-title">
+        <span>✍️ 새 문구·영감 기록</span>
+        <span style="font-size:0.8rem; color:var(--sub);">팁: {이름} 입력 시 호칭 치환</span>
+      </div>
 
-  <div class="manual-input-box">
-    <input type="text" id="manualInput" placeholder="1번 목록에 직접 입력" onkeypress="handleKeyPress(event)" />
-    <button onclick="addManualItem()">추가</button>
-  </div>
+      <div class="type-switch">
+        <button type="button" class="type-btn active" id="typeSend" onclick="selectType('send')">💌 인사·전송용</button>
+        <button type="button" class="type-btn" id="typeInspire" onclick="selectType('inspire')">💡 영감·인용용</button>
+      </div>
 
-  <div class="list-container">
-    <ul id="todoList"></ul>
-    <div id="emptyMsg" class="empty-msg">
-      <b id="emptyTabNum">1번</b> 목록이 비어 있습니다.<br />
-      아래 <b>[말로 추가하기]</b> 버튼을 누르고<br />
-      필요한 물건을 말씀해 보세요!
-    </div>
-  </div>
+      <div class="textarea-wrap">
+        <textarea id="quoteInput" placeholder="마음에 와닿은 글귀나 지인에게 보낼 문구를 적거나 마이크를 눌러 말씀하세요..."></textarea>
+        <button type="button" class="btn-mic" id="micInputBtn" title="음성 입력" onclick="startSpeech('quoteInput', 'micInputBtn')">🎤</button>
+      </div>
 
-  <div class="voice-area">
-    <div id="statusText" class="status-text">버튼을 누르고 말씀하세요 (종료할 때 다시 누름)</div>
-    <button id="micBtn" class="mic-btn" onclick="toggleVoice()">
-      <span>🎤</span> <span id="micBtnText">말로 추가하기</span>
-    </button>
-  </div>
+      <div class="input-row">
+        <input type="text" id="tagInput" placeholder="태그 (예: 안부, 작사, 비)" />
+        <input type="text" id="sourceInput" placeholder="출처 (예: 책 제목, 직접 메모)" />
+      </div>
 
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js').catch((err) => {
-          console.log('ServiceWorker 등록 실패:', err);
-        });
-      });
-    }
+      <button type="button" class="btn-save" onclick="addQuote()">저장하기</button>
 
-    let currentTab = 1;
-    let allLists = JSON.parse(localStorage.getItem('voice_checklist_tabs')) || {
-      1: [],
-      2: [],
-      3: [],
-      4: []
+      <div class="backup-bar">
+        <button type="button" class="btn-sub" onclick="exportJSON()">⬇️ JSON 백업</button>
+        <label class="btn-sub" style="cursor:pointer;">
+          ⬆️ JSON 불러오기
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 우측: 검색 + 필터 + 문구 목록 -->
+    <section>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="문구, 태그, 출처로 즉시 검색..." oninput="renderList()" />
+        <button type="button" class="search-mic" id="micSearchBtn" title="음성 검색" onclick="startSpeech('searchInput', 'micSearchBtn', true)">🎤</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-filter="all" onclick="setTab('all', this)">전체</button>
+        <button class="tab" data-filter="fav" onclick="setTab('fav', this)">★ 즐겨찾기</button>
+        <button class="tab" data-filter="send" onclick="setTab('send', this)">💌 인사·전송용</button>
+        <button class="tab" data-filter="inspire" onclick="setTab('inspire', this)">💡 영감·인용용</button>
+      </div>
+
+      <div class="tag-chips" id="tagChips"></div>
+
+      <div class="card-grid" id="cardGrid"></div>
+    </section>
+  </main>
+
+  <button class="mobile-fab" onclick="scrollToEditor()">+ 새 문구 쓰기</button>
+  <div id="toast">복사되었습니다</div>
+
+  <!-- Firebase SDK (폰↔PC 실시간 동기화용) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, updateDoc, doc,
+      query, orderBy, onSnapshot, enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // [중요] Firebase 콘솔에서 발급받은 본인 프로젝트 설정값을 아래에 붙여넣으세요.
+    // 설정 전까지는 자동으로 브라우저 로컬 스토리지(오프라인 모드)로 동작합니다.
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    let recognition = null;
-    let isListening = false;
-    let userStopped = false;
+    const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let auth = null, db = null, currentUser = null, unsubscribeSnapshot = null;
 
-    const todoListEl = document.getElementById('todoList');
-    const emptyMsgEl = document.getElementById('emptyMsg');
-    const statusTextEl = document.getElementById('statusText');
-    const micBtnEl = document.getElementById('micBtn');
-    const micBtnTextEl = document.getElementById('micBtnText');
-    const manualInputEl = document.getElementById('manualInput');
+    // 초기 샘플 데이터
+    const DEFAULT_QUOTES = [
+      {
+        id: "sample_1",
+        type: "send",
+        text: "{이름}님, 오늘 하루도 참 애쓰셨습니다. 편안하고 따뜻한 저녁 시간 보내세요.",
+        tags: ["안부", "저녁인사"],
+        source: "기본 샘플",
+        favorite: true,
+        createdAt: Date.now()
+      },
+      {
+        id: "sample_2",
+        type: "inspire",
+        text: "바람이 불지 않을 때 바람개비를 돌리는 방법은, 내가 앞으로 달려나가는 것이다.",
+        tags: ["격려", "글쓰기인용"],
+        source: "작자 미상",
+        favorite: true,
+        createdAt: Date.now() - 1000
+      }
+    ];
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = 'ko-KR';
-      recognition.continuous = true;
-      recognition.interimResults = false;
+    window.quotes = JSON.parse(localStorage.getItem("my_quotes_v1")) || DEFAULT_QUOTES;
+    window.currentType = "send";
+    window.currentTab = "all";
+    window.selectedTag = "";
 
-      recognition.onstart = () => {
-        isListening = true;
-        micBtnEl.classList.add('listening');
-        micBtnTextEl.textContent = '듣고 있습니다... (누르면 종료)';
-        statusTextEl.textContent = `${currentTab}번 목록에 기록 중입니다. 다 말하면 버튼을 누르세요.`;
-      };
+    // Firebase 초기화
+    if (isFirebaseConfigured) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      enableIndexedDbPersistence(db).catch(() => {});
 
-      recognition.onresult = (event) => {
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            const transcript = event.results[i][0].transcript;
-            statusTextEl.textContent = `추가됨: "${transcript.trim()}" (계속 말씀하세요)`;
-            parseAndAddItems(transcript);
-          }
-        }
-      };
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        const statusEl = document.getElementById("syncStatus");
+        const authBtn = document.getElementById("authBtn");
 
-      recognition.onerror = (event) => {
-        if (event.error === 'not-allowed') {
-          userStopped = true;
-          statusTextEl.textContent = '마이크 권한이 차단되었습니다. 브라우저 설정에서 허용해 주세요.';
-        }
-      };
-
-      recognition.onend = () => {
-        if (!userStopped) {
-          try {
-            recognition.start();
-          } catch (e) {
-            isListening = false;
-          }
+        if (user) {
+          statusEl.textContent = "🟢 실시간 동기화";
+          authBtn.textContent = "로그아웃";
+          subscribeUserQuotes(user.uid);
         } else {
-          isListening = false;
-          micBtnEl.classList.remove('listening');
-          micBtnTextEl.textContent = '말로 추가하기';
-          statusTextEl.textContent = '녹음이 종료되었습니다.';
+          statusEl.textContent = "로그인 필요";
+          authBtn.textContent = "구글 동기화";
+          if (unsubscribeSnapshot) unsubscribeSnapshot();
+          window.quotes = JSON.parse(localStorage.getItem("my_quotes_v1")) || DEFAULT_QUOTES;
+          window.renderAll();
         }
-      };
-    } else {
-      statusTextEl.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. 크롬을 사용해 주세요.';
-      micBtnEl.disabled = true;
-    }
-
-    function toggleVoice() {
-      if (!recognition) return;
-      if (isListening) {
-        userStopped = true;
-        recognition.stop();
-      } else {
-        userStopped = false;
-        recognition.start();
-      }
-    }
-
-    function updateTabStates() {
-      for (let i = 1; i <= 4; i++) {
-        const btn = document.getElementById(`tab-${i}`);
-        const hasItems = Array.isArray(allLists[i]) && allLists[i].length > 0;
-
-        btn.classList.toggle('active', i === currentTab);
-        btn.classList.toggle('has-items', hasItems);
-      }
-    }
-
-    function switchTab(tabNum) {
-      currentTab = tabNum;
-      document.getElementById('currentTabLabel').textContent = `(${tabNum}번)`;
-      document.getElementById('emptyTabNum').textContent = `${tabNum}번`;
-      manualInputEl.placeholder = `${tabNum}번 목록에 직접 입력`;
-      if (isListening) {
-        statusTextEl.textContent = `${tabNum}번 목록에 기록 중입니다. 다 말하면 버튼을 누르세요.`;
-      }
-      render();
-    }
-
-    function parseAndAddItems(text) {
-      const cleaned = text
-        .replace(/사야\s*돼|사야\s*해|챙겨야\s*해|필요해|사자/g, '')
-        .replace(/\s+(그리고|이랑|랑|하고|및)\s+/g, ',');
-
-      const parts = cleaned
-        .split(/[,.\n]+/)
-        .map(s => s.trim())
-        .filter(s => s.length > 0);
-
-      parts.forEach(part => {
-        allLists[currentTab].unshift({
-          id: Date.now() + Math.random(),
-          text: part,
-          done: false
-        });
       });
-
-      saveAndRender();
     }
 
-    function addManualItem() {
-      const val = manualInputEl.value.trim();
-      if (!val) return;
-      allLists[currentTab].unshift({
-        id: Date.now(),
-        text: val,
-        done: false
+    function subscribeUserQuotes(uid) {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      const q = query(collection(db, "users", uid, "quotes"), orderBy("createdAt", "desc"));
+      unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+        window.quotes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        window.renderAll();
       });
-      manualInputEl.value = '';
-      saveAndRender();
     }
 
-    function handleKeyPress(e) {
-      if (e.key === 'Enter') addManualItem();
-    }
-
-    function toggleItem(id) {
-      allLists[currentTab] = allLists[currentTab].map(item => {
-        if (item.id === id) {
-          return { ...item, done: !item.done };
-        }
-        return item;
-      });
-      saveAndRender();
-    }
-
-    function deleteSingle(e, id) {
-      e.stopPropagation();
-      allLists[currentTab] = allLists[currentTab].filter(item => item.id !== id);
-      saveAndRender();
-    }
-
-    function clearCompleted() {
-      allLists[currentTab] = allLists[currentTab].filter(item => !item.done);
-      saveAndRender();
-    }
-
-    function saveAndRender() {
-      const activeItems = allLists[currentTab].filter(item => !item.done);
-      const doneItems = allLists[currentTab].filter(item => item.done);
-      allLists[currentTab] = [...activeItems, ...doneItems];
-
-      localStorage.setItem('voice_checklist_tabs', JSON.stringify(allLists));
-      render();
-    }
-
-    function render() {
-      updateTabStates();
-
-      const currentItems = allLists[currentTab] || [];
-      todoListEl.innerHTML = '';
-      if (currentItems.length === 0) {
-        emptyMsgEl.style.display = 'block';
+    window.toggleGoogleAuth = async () => {
+      if (!isFirebaseConfigured) {
+        alert("index.html 상단의 firebaseConfig에 본인 Firebase 설정값을 먼저 입력해 주세요.\n(현재는 이 기기의 로컬 저장소로 작동 중입니다.)");
         return;
       }
-      emptyMsgEl.style.display = 'none';
+      if (currentUser) {
+        await signOut(auth);
+        showToast("로그아웃되었습니다");
+      } else {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        showToast("구글 계정과 실시간 동기화되었습니다");
+      }
+    };
 
-      currentItems.forEach(item => {
-        const li = document.createElement('li');
-        if (item.done) li.classList.add('done');
-        li.onclick = () => toggleItem(item.id);
+    window.addQuote = async () => {
+      const text = document.getElementById("quoteInput").value.trim();
+      if (!text) { showToast("문구 내용을 입력해 주세요"); return; }
 
-        li.innerHTML = `
-          <div class="item-left">
-            <div class="checkbox"></div>
-            <span class="item-text">${escapeHtml(item.text)}</span>
-          </div>
-          <button class="delete-single" onclick="deleteSingle(event, ${item.id})" title="삭제">✕</button>
-        `;
-        todoListEl.appendChild(li);
+      const rawTags = document.getElementById("tagInput").value.trim();
+      const tags = rawTags ? rawTags.split(",").map(t => t.replace(/^#/, "").trim()).filter(Boolean) : [];
+      const source = document.getElementById("sourceInput").value.trim();
+
+      const newItem = {
+        type: window.currentType,
+        text,
+        tags,
+        source,
+        favorite: false,
+        createdAt: Date.now()
+      };
+
+      if (isFirebaseConfigured && currentUser) {
+        await addDoc(collection(db, "users", currentUser.uid, "quotes"), newItem);
+      } else {
+        window.quotes.unshift({ id: "local_" + Date.now(), ...newItem });
+        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        window.renderAll();
+      }
+
+      document.getElementById("quoteInput").value = "";
+      document.getElementById("tagInput").value = "";
+      document.getElementById("sourceInput").value = "";
+      showToast("문구가 저장되었습니다");
+    };
+
+    window.toggleFav = async (id) => {
+      const target = window.quotes.find(q => q.id === id);
+      if (!target) return;
+      const nextFav = !target.favorite;
+
+      if (isFirebaseConfigured && currentUser && !id.startsWith("local_") && !id.startsWith("sample_")) {
+        await updateDoc(doc(db, "users", currentUser.uid, "quotes", id), { favorite: nextFav });
+      } else {
+        target.favorite = nextFav;
+        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        window.renderAll();
+      }
+    };
+
+    window.deleteQuote = async (id) => {
+      if (!confirm("이 문구를 삭제할까요?")) return;
+      if (isFirebaseConfigured && currentUser && !id.startsWith("local_") && !id.startsWith("sample_")) {
+        await deleteDoc(doc(db, "users", currentUser.uid, "quotes", id));
+      } else {
+        window.quotes = window.quotes.filter(q => q.id !== id);
+        localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+        window.renderAll();
+      }
+      showToast("삭제되었습니다");
+    };
+
+    window.renderAll();
+  </script>
+
+  <script>
+    function selectType(type) {
+      window.currentType = type;
+      document.getElementById("typeSend").classList.toggle("active", type === "send");
+      document.getElementById("typeInspire").classList.toggle("active", type === "inspire");
+    }
+
+    function setTab(tab, el) {
+      window.currentTab = tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      renderList();
+    }
+
+    function toggleTag(tag) {
+      window.selectedTag = (window.selectedTag === tag) ? "" : tag;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderTags();
+      renderList();
+    }
+
+    function renderTags() {
+      const tagSet = new Set();
+      window.quotes.forEach(q => (q.tags || []).forEach(t => tagSet.add(t)));
+      const container = document.getElementById("tagChips");
+      container.innerHTML = Array.from(tagSet).map(tag => `
+        <button class="chip ${window.selectedTag === tag ? 'active' : ''}" onclick="toggleTag('${tag}')">#${tag}</button>
+      `).join("");
+    }
+
+    function renderList() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = window.quotes.filter(q => {
+        if (window.currentTab === "fav" && !q.favorite) return false;
+        if (window.currentTab === "send" && q.type !== "send") return false;
+        if (window.currentTab === "inspire" && q.type !== "inspire") return false;
+        if (window.selectedTag && !(q.tags || []).includes(window.selectedTag)) return false;
+        if (keyword) {
+          const hay = `${q.text} ${(q.tags || []).join(" ")} ${q.source || ""}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
       });
+
+      const grid = document.getElementById("cardGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="padding:32px; text-align:center; color:#6B7280;">조건에 맞는 문구가 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(q => {
+        const isSend = q.type === "send";
+        const hasNameVar = q.text.includes("{이름}");
+        const safeText = escapeHtml(q.text);
+        const safeSource = escapeHtml(q.source || "");
+
+        return `
+          <article class="quote-card">
+            <div>
+              <div class="card-top">
+                <span class="badge ${isSend ? 'badge-send' : 'badge-inspire'}">
+                  ${isSend ? '💌 인사·전송용' : '💡 영감·인용용'}
+                </span>
+                <button class="btn-star ${q.favorite ? 'fav' : ''}" onclick="toggleFav('${q.id}')" title="즐겨찾기">★</button>
+              </div>
+              <p class="quote-text" style="margin-top:10px;">${safeText}</p>
+            </div>
+
+            <div>
+              <div class="quote-meta" style="margin-bottom:8px;">
+                ${(q.tags || []).map(t => `<span>#${escapeHtml(t)}</span>`).join("")}
+                ${safeSource ? `<span>· 출처: ${safeSource}</span>` : ""}
+              </div>
+              <div class="card-actions">
+                <button class="act-btn primary" onclick="copyPlain('${q.id}')">📋 복사</button>
+                ${isSend && hasNameVar ? `<button class="act-btn" onclick="copyWithName('${q.id}')">👤 호칭 넣어 복사</button>` : ""}
+                ${!isSend && q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처 포함 복사</button>` : ""}
+                <button class="act-btn del" onclick="deleteQuote('${q.id}')" title="삭제">🗑️</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function copyPlain(id) {
+      const q = window.quotes.find(item => item.id === id);
+      if (!q) return;
+      copyToClipboard(q.text, "문구가 복사되었습니다");
+    }
+
+    function copyWithName(id) {
+      const q = window.quotes.find(item => item.id === id);
+      if (!q) return;
+      const name = prompt("받는 분의 성함이나 호칭을 입력하세요 (예: 홍길동, 김 부장):");
+      if (name === null) return;
+      const replaced = q.text.replaceAll("{이름}", name.trim());
+      copyToClipboard(replaced, `"${name.trim()}" 호칭을 넣어 복사했습니다`);
+    }
+
+    function copyWithCitation(id) {
+      const q = window.quotes.find(item => item.id === id);
+      if (!q) return;
+      const formatted = `"${q.text}" — ${q.source}`;
+      copyToClipboard(formatted, "출처를 포함해 복사했습니다");
+    }
+
+    function copyToClipboard(text, msg) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function scrollToEditor() {
+      document.getElementById("editorSection").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("quoteInput").focus();
+    }
+
+    // 음성 입력 (한국어)
+    function startSpeech(targetId, btnId, triggerSearch = false) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("이 브라우저에서는 음성 인식을 지원하지 않습니다. 크롬이나 삼성 인터넷을 사용해 주세요.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ko-KR";
+      recognition.interimResults = false;
+
+      const btn = document.getElementById(btnId);
+      btn.classList.add("recording");
+
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const el = document.getElementById(targetId);
+        el.value = triggerSearch ? transcript : (el.value ? el.value + " " + transcript : transcript);
+        if (triggerSearch) renderList();
+      };
+      recognition.onerror = () => showToast("음성 인식이 중단되었습니다");
+      recognition.onend = () => btn.classList.remove("recording");
+      recognition.start();
+    }
+
+    // JSON 백업 및 복원
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(window.quotes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `문구아카이브_백업_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            window.quotes = imported;
+            localStorage.setItem("my_quotes_v1", JSON.stringify(window.quotes));
+            renderAll();
+            showToast(`${imported.length}개의 문구를 불러왔습니다`);
+          }
+        } catch {
+          alert("올바른 JSON 백업 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    render();
+    // Service Worker 등록
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(() => console.log("Service Worker 등록 완료"))
+          .catch(err => console.error("Service Worker 등록 실패:", err));
+      });
+    }
   </script>
 </body>
 </html>
