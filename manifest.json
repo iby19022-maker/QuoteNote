@@ -1,12 +1,13 @@
 {
- "name": "QuoteNote - 문구·영감 아카이브",
+  "id": "/QuoteNote/",
+  "name": "QuoteNote",
   "short_name": "QuoteNote",
-  "description": "좋은 문구 메모, 지인 전송, 글쓰기 인용을 위한 실시간 동기화 문구 앱",
+  "description": "좋은 문구 메모, 지인 전송, 글쓰기 인용을 위한 실시간 동기화 문구 노트",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F7F8FA",
+  "background_color": "#F3F4F6",
   "theme_color": "#1E3A8A",
   "icons": [
     {
