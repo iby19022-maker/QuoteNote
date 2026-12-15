@@ -108,7 +108,7 @@
     .cat-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     select, input[type="text"] {
       width: 100%;
@@ -134,14 +134,32 @@
       white-space: nowrap;
     }
 
-    /* 손가락 터치/드래그로 위아래 순서 변경 가능한 카테고리 리스트 */
+    .btn-cat-drawer-toggle {
+      width: 100%;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #E5E7EB;
+      background: #F9FAFB;
+      color: var(--sub);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 손가락 터치/드래그로 위아래 순서 변경 가능한 카테고리 리스트 (기본 숨김) */
     .cat-order-box {
+      display: none;
       margin-bottom: 12px;
       padding: 8px;
       background: #F9FAFB;
       border: 1px solid #E5E7EB;
       border-radius: 10px;
     }
+    .cat-order-box.open { display: block; }
     .cat-order-header {
       font-size: 0.8rem;
       color: var(--sub);
@@ -394,24 +412,28 @@
       gap: 6px;
     }
 
+    /* 하단 버튼 줄: 복사 ~ 삭제까지 한 줄에 모두 들어가도록 폭 조정 */
     .card-actions {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      gap: 5px;
       padding-top: 8px;
       border-top: 1px solid #F3F4F6;
     }
     .act-btn {
-      flex: 1;
-      min-width: 72px;
-      padding: 9px 8px;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 5px;
       border-radius: 8px;
       border: 1px solid #E5E7EB;
       background: #F9FAFB;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .act-btn.primary {
       background: var(--primary);
@@ -426,7 +448,8 @@
     .act-btn.del {
       flex: 0 0 auto;
       color: var(--danger);
-      padding: 9px 10px;
+      padding: 8px 7px;
+      font-size: 0.82rem;
     }
 
     /* 문구 수정 모달 */
@@ -534,8 +557,13 @@
         <button type="button" class="btn-add-cat" onclick="promptNewCategory()">+ 카테고리</button>
       </div>
 
-      <!-- 손가락 터치/드래그로 위아래 순서 이동 & 삭제 -->
-      <div class="cat-order-box">
+      <!-- 선택 시에만 펼쳐지는 카테고리 순서 변경 & 삭제 상자 -->
+      <button type="button" class="btn-cat-drawer-toggle" id="catDrawerToggleBtn" onclick="toggleCatDrawer()">
+        <span>카테고리 순서·삭제 관리</span>
+        <span id="catDrawerArrow">▼ 열기</span>
+      </button>
+
+      <div class="cat-order-box" id="catOrderBox">
         <div class="cat-order-header">
           <span>손가락으로 위·아래로 끌어 순서 변경</span>
           <span>삭제</span>
@@ -799,6 +827,14 @@
   <script>
     let editingQuoteId = null;
 
+    function toggleCatDrawer() {
+      const box = document.getElementById("catOrderBox");
+      const arrow = document.getElementById("catDrawerArrow");
+      const isOpen = box.classList.toggle("open");
+      arrow.textContent = isOpen ? "▲ 닫기" : "▼ 열기";
+      if (isOpen) renderCategoryOrderList();
+    }
+
     function promptNewCategory() {
       const name = prompt("새로 만들 카테고리 이름을 입력하세요 (예: 계절인사, 독서메모):");
       if (!name) return;
@@ -818,7 +854,7 @@
         alert("최소 1개 이상의 카테고리는 남겨두어야 합니다.");
         return;
       }
-      if (!confirm(`'${catName}' 카테고리를 삭제할까요?\n(이미 저장된 문구 본문은 삭제되지 않습니다.)`)) return;
+      if (!confirm(`'${catName}' 카테고리를 삭제할까요?\n(하단 카테고리 목록에서도 바로 사라집니다.)`)) return;
 
       window.categories = window.categories.filter(c => c !== catName);
       window.saveCategories();
@@ -947,6 +983,7 @@
       filterSel.value = (prevFilterVal === "ALL" || window.categories.includes(prevFilterVal)) ? prevFilterVal : "ALL";
     }
 
+    // 현재 존재하는 window.categories만 하단에 나열
     function renderCategoryChips() {
       const filterSel = document.getElementById("filterCategorySelect");
       const currentFilter = filterSel.value || "ALL";
@@ -1054,9 +1091,9 @@
               ${safeSource ? `<div class="quote-meta" style="margin-bottom:8px;"><span>출처: ${safeSource}</span></div>` : ""}
               <div class="card-actions">
                 <button class="act-btn primary" onclick="copyPlain('${q.id}')">📋 복사</button>
-                ${q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처 포함 복사</button>` : ""}
+                ${q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처포함</button>` : ""}
                 <button class="act-btn edit" onclick="openEditModal('${q.id}')">✏️ 수정</button>
-                <button class="act-btn del" onclick="deleteQuote('${q.id}')" title="삭제">🗑️</button>
+                <button class="act-btn del" onclick="deleteQuote('${q.id}')" title="삭제">🗑️ 삭제</button>
               </div>
             </div>
           </article>
