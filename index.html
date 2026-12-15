@@ -104,11 +104,11 @@
       align-items: center;
     }
 
-    /* 카테고리 드롭다운 선택 + 순서/삭제 관리 줄 */
+    /* 카테고리 드롭다운 선택 + 새 카테고리 추가 */
     .cat-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     select, input[type="text"] {
       width: 100%;
@@ -134,43 +134,76 @@
       white-space: nowrap;
     }
 
-    .cat-manage-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      padding: 6px 10px;
+    /* 손가락 터치/드래그로 위아래 순서 변경 가능한 카테고리 리스트 */
+    .cat-order-box {
+      margin-bottom: 12px;
+      padding: 8px;
       background: #F9FAFB;
       border: 1px solid #E5E7EB;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      color: var(--sub);
+      border-radius: 10px;
     }
-    .cat-manage-btns {
-      display: flex;
-      gap: 4px;
-    }
-    .btn-mini {
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
+    .cat-order-header {
       font-size: 0.8rem;
+      color: var(--sub);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .cat-order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+    .cat-order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s;
+    }
+    .cat-order-item.dragging {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(30, 58, 138, 0.2);
+      z-index: 20;
+    }
+    .cat-order-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: grab;
+      flex: 1;
+    }
+    .drag-handle {
+      color: var(--sub);
+      font-size: 1.05rem;
+      letter-spacing: -1px;
+    }
+    .btn-cat-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
     }
-    .btn-mini.del {
-      color: var(--danger);
-      border-color: #FECACA;
-      background: #FEF2F2;
-    }
+    .btn-cat-del:hover { background: #FEF2F2; }
 
     .textarea-wrap { position: relative; margin-bottom: 10px; }
     textarea {
       width: 100%;
-      min-height: 120px;
+      min-height: 135px;
       padding: 12px;
       padding-right: 46px;
       border: 1.5px solid var(--border);
@@ -180,7 +213,7 @@
       font-family: inherit;
     }
 
-    /* 마이크 공통 스타일 (상단 입력창 & 하단 검색창 동일하게 작동 시 빨간색) */
+    /* 마이크 공통 스타일 (작동 시 빨간색) */
     .btn-mic {
       position: absolute;
       right: 8px;
@@ -241,17 +274,11 @@
     /* 검색 및 필터 영역 */
     .search-box {
       position: relative;
-      margin-bottom: 6px;
+      margin-bottom: 12px;
     }
     .search-box input {
       padding: 12px 48px 12px 14px;
       font-size: 1.02rem;
-    }
-    .search-guide {
-      font-size: 0.82rem;
-      color: var(--sub);
-      margin-bottom: 12px;
-      padding-left: 2px;
     }
 
     .filter-bar {
@@ -376,12 +403,12 @@
     }
     .act-btn {
       flex: 1;
-      min-width: 80px;
-      padding: 9px 10px;
+      min-width: 72px;
+      padding: 9px 8px;
       border-radius: 8px;
       border: 1px solid #E5E7EB;
       background: #F9FAFB;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       color: var(--text);
@@ -391,10 +418,60 @@
       color: #fff;
       border-color: var(--primary);
     }
+    .act-btn.edit {
+      background: #F0FDF4;
+      color: #166534;
+      border-color: #BBF7D0;
+    }
     .act-btn.del {
       flex: 0 0 auto;
       color: var(--danger);
-      padding: 9px 11px;
+      padding: 9px 10px;
+    }
+
+    /* 문구 수정 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-modal-cancel {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #F9FAFB;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-modal-save {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* 모바일 하단 빠른 이동 버튼 */
@@ -428,7 +505,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
-      z-index: 200;
+      z-index: 250;
       white-space: nowrap;
     }
     #toast.show { opacity: 1; }
@@ -457,14 +534,13 @@
         <button type="button" class="btn-add-cat" onclick="promptNewCategory()">+ 카테고리</button>
       </div>
 
-      <!-- 선택된 카테고리 순서 변경 및 삭제 -->
-      <div class="cat-manage-bar">
-        <span>선택 카테고리 관리:</span>
-        <div class="cat-manage-btns">
-          <button type="button" class="btn-mini" title="위로 이동" onclick="moveCategory(-1)">▲ 위로</button>
-          <button type="button" class="btn-mini" title="아래로 이동" onclick="moveCategory(1)">▼ 아래로</button>
-          <button type="button" class="btn-mini del" title="카테고리 삭제" onclick="deleteSelectedCategory()">✕ 삭제</button>
+      <!-- 손가락 터치/드래그로 위아래 순서 이동 & 삭제 -->
+      <div class="cat-order-box">
+        <div class="cat-order-header">
+          <span>손가락으로 위·아래로 끌어 순서 변경</span>
+          <span>삭제</span>
         </div>
+        <div class="cat-order-list" id="catOrderList"></div>
       </div>
 
       <div class="textarea-wrap">
@@ -479,14 +555,11 @@
       <button type="button" class="btn-save" onclick="addQuote()">저장하기</button>
     </section>
 
-    <!-- 우측: AND/OR 검색 + 카테고리 탑다운 필터 + 카테고리 나열 + 문구 목록 -->
+    <!-- 우측: 검색 + 카테고리 필터 + 카테고리 나열 + 문구 목록 -->
     <section>
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="검색어 입력 (예: 저녁 감사 / 비 OR 눈)" oninput="renderList()" />
         <button type="button" class="search-mic" id="micSearchBtn" title="음성 검색 (10초)" onclick="startSpeech('searchInput', 'micSearchBtn', true)">🎤</button>
-      </div>
-      <div class="search-guide">
-        💡 <b>띄어쓰기</b> = AND(모두 포함) &nbsp;|&nbsp; <b>OR</b> 또는 <b>|</b> = OR(하나라도 포함)
       </div>
 
       <div class="filter-bar">
@@ -505,6 +578,20 @@
       <div class="card-grid" id="cardGrid"></div>
     </section>
   </main>
+
+  <!-- 문구 수정 모달 -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <div class="modal-title">✏️ 문구 수정</div>
+      <select id="editCategorySelect" aria-label="수정 카테고리"></select>
+      <textarea id="editTextInput" placeholder="문구 내용을 입력하세요"></textarea>
+      <input type="text" id="editSourceInput" placeholder="출처 (선택)" />
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeEditModal()">취소</button>
+        <button type="button" class="btn-modal-save" onclick="saveEditedQuote()">수정 저장</button>
+      </div>
+    </div>
+  </div>
 
   <button class="mobile-fab" onclick="scrollToEditor()">+ 새 문구 쓰기</button>
   <div id="toast">복사되었습니다</div>
@@ -666,6 +753,20 @@
       showToast("문구가 저장되었습니다");
     };
 
+    window.updateQuoteItem = async (id, updatedFields) => {
+      const target = window.quotes.find(q => q.id === id);
+      if (!target) return;
+
+      if (isFirebaseConfigured && currentUser && !id.startsWith("local_") && !id.startsWith("sample_")) {
+        await updateDoc(doc(db, "users", currentUser.uid, "quotes", id), updatedFields);
+      } else {
+        Object.assign(target, updatedFields);
+        localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
+        window.renderAll();
+      }
+      showToast("문구가 수정되었습니다");
+    };
+
     window.toggleFav = async (id) => {
       const target = window.quotes.find(q => q.id === id);
       if (!target) return;
@@ -696,6 +797,8 @@
   </script>
 
   <script>
+    let editingQuoteId = null;
+
     function promptNewCategory() {
       const name = prompt("새로 만들 카테고리 이름을 입력하세요 (예: 계절인사, 독서메모):");
       if (!name) return;
@@ -710,59 +813,131 @@
       showToast(`'${trimmed}' 카테고리가 추가되었습니다`);
     }
 
-    function moveCategory(direction) {
-      const sel = document.getElementById("categorySelect");
-      const currentCat = sel.value;
-      const idx = window.categories.indexOf(currentCat);
-      if (idx === -1) return;
-
-      const targetIdx = idx + direction;
-      if (targetIdx < 0 || targetIdx >= window.categories.length) {
-        showToast(direction < 0 ? "이미 맨 위 카테고리입니다" : "이미 맨 아래 카테고리입니다");
-        return;
-      }
-
-      const temp = window.categories[idx];
-      window.categories[idx] = window.categories[targetIdx];
-      window.categories[targetIdx] = temp;
-
-      window.saveCategories();
-      renderAll(currentCat);
-      showToast("카테고리 순서가 변경되었습니다");
-    }
-
-    function deleteSelectedCategory() {
+    function deleteCategoryByName(catName) {
       if (window.categories.length <= 1) {
         alert("최소 1개 이상의 카테고리는 남겨두어야 합니다.");
         return;
       }
-      const sel = document.getElementById("categorySelect");
-      const currentCat = sel.value;
-      if (!confirm(`'${currentCat}' 카테고리를 목록에서 삭제할까요?\n(이미 저장된 문구 본문은 삭제되지 않습니다.)`)) return;
+      if (!confirm(`'${catName}' 카테고리를 삭제할까요?\n(이미 저장된 문구 본문은 삭제되지 않습니다.)`)) return;
 
-      window.categories = window.categories.filter(c => c !== currentCat);
+      window.categories = window.categories.filter(c => c !== catName);
       window.saveCategories();
 
       const filterSel = document.getElementById("filterCategorySelect");
-      if (filterSel.value === currentCat) {
+      if (filterSel.value === catName) {
         filterSel.value = "ALL";
       }
 
       renderAll(window.categories[0]);
-      showToast(`'${currentCat}' 카테고리가 삭제되었습니다`);
+      showToast(`'${catName}' 카테고리가 삭제되었습니다`);
+    }
+
+    // 손가락 터치 및 마우스 드래그로 카테고리 위·아래 순서 변경
+    function renderCategoryOrderList() {
+      const listEl = document.getElementById("catOrderList");
+      listEl.innerHTML = window.categories.map((cat, idx) => `
+        <div class="cat-order-item" data-index="${idx}">
+          <div class="cat-order-left" onpointerdown="beginCatDrag(event, ${idx})">
+            <span class="drag-handle">☰</span>
+            <span>${escapeHtml(cat)}</span>
+          </div>
+          <button type="button" class="btn-cat-del" title="삭제" onclick="deleteCategoryByName('${escapeHtml(cat)}')">✕</button>
+        </div>
+      `).join("");
+    }
+
+    let dragState = null;
+
+    function beginCatDrag(e, startIndex) {
+      e.preventDefault();
+      const listEl = document.getElementById("catOrderList");
+      const items = Array.from(listEl.querySelectorAll(".cat-order-item"));
+      const draggedEl = items[startIndex];
+      if (!draggedEl) return;
+
+      draggedEl.classList.add("dragging");
+      dragState = {
+        fromIndex: startIndex,
+        currentIndex: startIndex,
+        listEl,
+        draggedEl
+      };
+
+      window.addEventListener("pointermove", handleCatDragMove, { passive: false });
+      window.addEventListener("pointerup", endCatDrag);
+      window.addEventListener("pointercancel", endCatDrag);
+    }
+
+    function handleCatDragMove(e) {
+      if (!dragState) return;
+      e.preventDefault();
+      const clientY = e.clientY;
+      const items = Array.from(dragState.listEl.querySelectorAll(".cat-order-item"));
+
+      let targetIndex = dragState.currentIndex;
+      for (let i = 0; i < items.length; i++) {
+        const rect = items[i].getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        if (clientY < midY) {
+          targetIndex = i;
+          break;
+        }
+        targetIndex = i;
+      }
+
+      if (targetIndex !== dragState.currentIndex) {
+        const moved = window.categories.splice(dragState.currentIndex, 1)[0];
+        window.categories.splice(targetIndex, 0, moved);
+        dragState.currentIndex = targetIndex;
+        renderCategoryOrderList();
+        const updatedItems = Array.from(dragState.listEl.querySelectorAll(".cat-order-item"));
+        if (updatedItems[targetIndex]) {
+          updatedItems[targetIndex].classList.add("dragging");
+          dragState.draggedEl = updatedItems[targetIndex];
+        }
+      }
+    }
+
+    function endCatDrag() {
+      if (!dragState) return;
+      window.removeEventListener("pointermove", handleCatDragMove);
+      window.removeEventListener("pointerup", endCatDrag);
+      window.removeEventListener("pointercancel", endCatDrag);
+
+      const changed = dragState.fromIndex !== dragState.currentIndex;
+      dragState = null;
+
+      if (changed) {
+        window.saveCategories();
+        renderCategoryDropdowns();
+        renderCategoryChips();
+        showToast("카테고리 순서가 저장되었습니다");
+      } else {
+        renderCategoryOrderList();
+      }
     }
 
     function renderCategoryDropdowns(selectValue = null) {
       const inputSel = document.getElementById("categorySelect");
       const filterSel = document.getElementById("filterCategorySelect");
+      const editSel = document.getElementById("editCategorySelect");
+
       const prevInputVal = selectValue || inputSel.value;
       const prevFilterVal = filterSel.value || "ALL";
+      const prevEditVal = editSel.value;
 
       inputSel.innerHTML = window.categories
         .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
         .join("");
       if (prevInputVal && window.categories.includes(prevInputVal)) {
         inputSel.value = prevInputVal;
+      }
+
+      editSel.innerHTML = window.categories
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join("");
+      if (prevEditVal && window.categories.includes(prevEditVal)) {
+        editSel.value = prevEditVal;
       }
 
       filterSel.innerHTML = `<option value="ALL">📂 전체 카테고리 보기</option>` +
@@ -772,7 +947,6 @@
       filterSel.value = (prevFilterVal === "ALL" || window.categories.includes(prevFilterVal)) ? prevFilterVal : "ALL";
     }
 
-    // 기존 #태그 자리에 카테고리 버튼들을 나열
     function renderCategoryChips() {
       const filterSel = document.getElementById("filterCategorySelect");
       const currentFilter = filterSel.value || "ALL";
@@ -801,6 +975,7 @@
 
     function renderAll(selectValue = null) {
       renderCategoryDropdowns(selectValue);
+      renderCategoryOrderList();
       renderCategoryChips();
       renderList();
     }
@@ -880,12 +1055,55 @@
               <div class="card-actions">
                 <button class="act-btn primary" onclick="copyPlain('${q.id}')">📋 복사</button>
                 ${q.source ? `<button class="act-btn" onclick="copyWithCitation('${q.id}')">✍️ 출처 포함 복사</button>` : ""}
+                <button class="act-btn edit" onclick="openEditModal('${q.id}')">✏️ 수정</button>
                 <button class="act-btn del" onclick="deleteQuote('${q.id}')" title="삭제">🗑️</button>
               </div>
             </div>
           </article>
         `;
       }).join("");
+    }
+
+    function openEditModal(id) {
+      const target = window.quotes.find(q => q.id === id);
+      if (!target) return;
+
+      editingQuoteId = id;
+      renderCategoryDropdowns();
+      const editSel = document.getElementById("editCategorySelect");
+      if (target.category && !window.categories.includes(target.category)) {
+        const opt = document.createElement("option");
+        opt.value = target.category;
+        opt.textContent = target.category;
+        editSel.appendChild(opt);
+      }
+      editSel.value = target.category || window.categories[0] || "일반";
+      document.getElementById("editTextInput").value = target.text || "";
+      document.getElementById("editSourceInput").value = target.source || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      editingQuoteId = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function saveEditedQuote() {
+      if (!editingQuoteId) return;
+      const nextText = document.getElementById("editTextInput").value.trim();
+      if (!nextText) {
+        showToast("문구 내용을 입력해 주세요");
+        return;
+      }
+      const nextCategory = document.getElementById("editCategorySelect").value || "일반";
+      const nextSource = document.getElementById("editSourceInput").value.trim();
+
+      window.updateQuoteItem(editingQuoteId, {
+        category: nextCategory,
+        text: nextText,
+        source: nextSource
+      });
+      closeEditModal();
     }
 
     function copyPlain(id) {
@@ -928,7 +1146,6 @@
         return;
       }
 
-      // 이미 녹음 중이면 즉시 중지
       if (activeRecognition) {
         try { activeRecognition.stop(); } catch (e) {}
         return;
@@ -943,7 +1160,6 @@
       btn.classList.add("recording");
       showToast("음성 인식 중... (10초 후 자동 종료)");
 
-      // 10초 후 자동 종료
       activeSpeechTimer = setTimeout(() => {
         if (activeRecognition) {
           try { activeRecognition.stop(); } catch (e) {}
