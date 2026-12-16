@@ -150,7 +150,7 @@
       align-items: center;
     }
 
-    /* 손가락 터치/드래그로 위아래 순서 변경 가능한 카테고리 리스트 (기본 숨김) */
+    /* 손가락 터치/드래그로 위아래 순서 변경 가능한 카테고리 리스트 (전체 펼쳐짐) */
     .cat-order-box {
       display: none;
       margin-bottom: 12px;
@@ -171,8 +171,6 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: 175px;
-      overflow-y: auto;
     }
     .cat-order-item {
       display: flex;
@@ -380,13 +378,23 @@
       align-items: center;
       gap: 8px;
     }
-    .badge-cat {
-      font-size: 0.82rem;
+    /* 문구 위에서 직접 클릭해 변경하는 카테고리 배지형 선택기 */
+    .badge-cat-select {
+      width: auto;
+      max-width: 78%;
+      font-size: 0.84rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 6px;
-      background: #DBEAFE;
+      border: 1px solid #BFDBFE;
+      background-color: #DBEAFE;
       color: #1E40AF;
+      cursor: pointer;
+    }
+    .badge-cat-select:hover,
+    .badge-cat-select:focus {
+      background-color: #BFDBFE;
+      border-color: var(--primary);
     }
 
     .btn-star {
@@ -633,9 +641,6 @@
       query, orderBy, onSnapshot, enableIndexedDbPersistence, setDoc, getDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // =========================================================================
-    // [중요] Firebase 콘솔 > 설정(톱니바퀴) > 일반 > 내 앱에서 복사한 6줄을 넣으세요.
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAoDQgq-X0XhK344NfHYecSq5a_DIG59Gg",
       authDomain: "quotenote-24ec1.firebaseapp.com",
@@ -644,7 +649,7 @@
       messagingSenderId: "360173494888",
       appId: "1:360173494888:web:19d49534db84d3819091dd",
       measurementId: "G-3LE8KW05W1"
-};
+    };
 
     const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
     let auth = null, db = null, currentUser = null, unsubscribeSnapshot = null;
@@ -782,7 +787,7 @@
       showToast("문구가 저장되었습니다");
     };
 
-    window.updateQuoteItem = async (id, updatedFields) => {
+    window.updateQuoteItem = async (id, updatedFields, customToast = "문구가 수정되었습니다") => {
       const target = window.quotes.find(q => q.id === id);
       if (!target) return;
 
@@ -793,7 +798,7 @@
         localStorage.setItem(STORAGE_QUOTES_KEY, JSON.stringify(window.quotes));
         window.renderAll();
       }
-      showToast("문구가 수정되었습니다");
+      showToast(customToast);
     };
 
     window.toggleFav = async (id) => {
@@ -1018,6 +1023,12 @@
       renderList();
     }
 
+    // 문구 카드 상단의 카테고리를 클릭해 즉시 변경
+    function changeCardCategory(id, nextCategory) {
+      if (!nextCategory) return;
+      window.updateQuoteItem(id, { category: nextCategory }, `카테고리가 '${nextCategory}'(으)로 변경되었습니다`);
+    }
+
     // AND / OR 검색 평가 함수
     function matchesSearchQuery(haystack, rawQuery) {
       if (!rawQuery) return { matched: true, mode: "" };
@@ -1056,10 +1067,10 @@
         if (selectedCat !== "ALL" && (q.category || "일반") !== selectedCat) return false;
 
         if (keyword) {
-          const hay = `${q.category || ""} ${q.text} ${q.source || ""}`;
-          const res = matchesSearchQuery(hay, keyword);
-          activeMode = res.mode;
+          const haystack = `${q.text || ""} ${q.source || ""} ${q.category || ""}`;
+          const res = matchesSearchQuery(haystack, keyword);
           if (!res.matched) return false;
+          if (res.mode) activeMode = res.mode;
         }
         return true;
       });
@@ -1074,15 +1085,25 @@
       }
 
       grid.innerHTML = filtered.map(q => {
-        const safeCat = escapeHtml(q.category || "일반");
+        const currentCat = q.category || "일반";
         const safeText = escapeHtml(q.text);
         const safeSource = escapeHtml(q.source || "");
+
+        const catListForCard = window.categories.includes(currentCat)
+          ? window.categories
+          : [currentCat, ...window.categories];
+
+        const catOptionsHtml = catListForCard.map(c => `
+          <option value="${escapeHtml(c)}" ${c === currentCat ? "selected" : ""}>📁 ${escapeHtml(c)}</option>
+        `).join("");
 
         return `
           <article class="quote-card">
             <div>
               <div class="card-top">
-                <span class="badge-cat">📁 ${safeCat}</span>
+                <select class="badge-cat-select" aria-label="문구 카테고리 즉시 변경" onchange="changeCardCategory('${q.id}', this.value)">
+                  ${catOptionsHtml}
+                </select>
                 <button class="btn-star ${q.favorite ? 'fav' : ''}" onclick="toggleFav('${q.id}')" title="즐겨찾기">★</button>
               </div>
               <p class="quote-text" style="margin-top:10px;">${safeText}</p>
